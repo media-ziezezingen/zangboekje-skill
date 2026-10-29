@@ -64,7 +64,9 @@ brongebruikers spellen titels niet altijd identiek (streepjes, hoofdletters,
 "Sera" vs "Sera Sera", ...).
 
 Kies bij twijfel tussen meerdere treffers de meest recent aangepaste versie,
-en negeer bestanden die beginnen met `0_` of met `Kopie van ` (werkkopieën).
+en negeer bestanden die beginnen met `0_` of met `Kopie van ` (werkkopieën),
+en bestanden waarvan de naam eindigt op `_oud` (vervangen oude versies; lees die
+nooit, ook niet als er geen andere treffer is).
 
 Meld liedjes die je nergens vindt expliciet aan de gebruiker in plaats van ze
 zomaar over te slaan.
@@ -153,6 +155,8 @@ en geef het `.docx`-bestand aan de gebruiker (SendUserFile of gelijkaardig).
   veel af van de opgegeven `naam`; pas dan zo nodig de `naam` aan zodat hij dichter
   bij de brontekst-titel ligt.
 - Een herhaald refrein staat er als kort **REFREIN**, niet als de volledige tekst.
-- Elke pagina behalve de eerste heeft in de voettekst paginanummer links, logo in
-  het midden, QR rechts (ook de laatste "Wie zijn we?"-pagina). De eerste pagina
-  toont onderaan logo + contactgegevens naast elkaar.
+- Elke pagina behalve de eerste en de laatste heeft in de voettekst paginanummer
+  links, logo in het midden, QR rechts. De nummering start op 0 (cover), zodat het
+  paginanummer overeenkomt met het liedjesnummer. De eerste pagina toont onderaan
+  logo + contactgegevens naast elkaar. De laatste "Wie zijn we?"-pagina heeft geen
+  voettekst.

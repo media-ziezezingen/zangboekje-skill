@@ -13,7 +13,7 @@ const { normalizeRefrein, stripLeadingTitleLine, getLineStyle, lyricsToLines } =
 const {
   Document, Packer, Paragraph, TextRun, UnderlineType,
   ImageRun, Table, TableRow, TableCell, WidthType, BorderStyle, AlignmentType, Footer, PageNumber,
-  CharacterSet, TextWrappingType, TextWrappingSide,
+  CharacterSet, TextWrappingType, TextWrappingSide, SectionType,
   HorizontalPositionRelativeFrom, HorizontalPositionAlign, VerticalPositionRelativeFrom,
 } = require('docx');
 
@@ -171,7 +171,7 @@ const WIE_ZIJN_WE_TEKST = [
 
 function wieZijnWe() {
   return [
-    ...titleBlock('Wie zijn we?', { pageBreakBefore: true }),
+    ...titleBlock('Wie zijn we?', { pageBreakBefore: false }),
     ...WIE_ZIJN_WE_TEKST.map((text, i) => new Paragraph({
       spacing: { before: i === 0 ? 240 : 0, after: 180, line: 276, lineRule: 'auto' },
       children: [t(text)],
@@ -206,9 +206,17 @@ async function genereerZangboekje({ locatie, datum, songs }) {
     }
   });
 
-  children.push(...wieZijnWe());
+  const wieChildren = wieZijnWe();
 
   const pageProps = {
+    page: {
+      size: { width: 11906, height: 16838 },
+      margin: { top: 1417, right: 1134, bottom: 1134, left: 1842, footer: 200 },
+      pageNumbers: { start: 0 },
+    },
+  };
+  const wieProps = {
+    type: SectionType.NEXT_PAGE,
     page: {
       size: { width: 11906, height: 16838 },
       margin: { top: 1417, right: 1134, bottom: 1134, left: 1842, footer: 200 },
@@ -223,6 +231,11 @@ async function genereerZangboekje({ locatie, datum, songs }) {
         properties: { ...pageProps, titlePage: true },
         footers: { first: firstPageFooter(), default: songFooter() },
         children,
+      },
+      {
+        properties: wieProps,
+        footers: { default: new Footer({ children: [new Paragraph({ children: [] })] }) },
+        children: wieChildren,
       },
     ],
   });
