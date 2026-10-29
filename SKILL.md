@@ -112,6 +112,11 @@ Schrijf (Write-tool) een JSON-bestand, bv. naar
     `Mash-up: Kleine Cafe / Twee ogen zo blauw / Champs-elysées`,
     `Mash-up: What a wonderful world / Thank you for the music - LOUIS ARMSTRONG / ABBA`,
     `Mash-up: Leef / De Meeste dromen zijn bedrog / Bella Ciao`.
+  - **In het boekje (docx én pdf) staan bij mash-ups GEEN artiestnamen**, in de
+    inhoudstafel én in de kop boven het liedje: enkel `Mashup: Titel A / Titel B`
+    (Geertrui, 29/10/2026). `generate.js` knipt alles na ` - ` zelf weg als de naam
+    begint met "Mashup"/"Mash-up"/"Mash up". De Drive-naam en `naam` in de payload
+    blijven volledig (mét artiesten); pas daar niets aan.
   - Vind je in Drive een mashup die nog niet zo heet (bv. "Mash up A + B",
     "A, B, C MEDLEY"), stel dan voor om ze te hernoemen (nieuw document met de
     juiste titel + kop, oude met suffix `_oud`).

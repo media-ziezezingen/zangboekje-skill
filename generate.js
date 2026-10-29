@@ -286,20 +286,23 @@ async function genereerZangboekje({ locatie, datum, songs }) {
     ? datum
     : `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getFullYear()).slice(-2)}`;
 
-  const songData = songs.map(s => ({ naam: s.naam, lines: lyricsToLines(s.lyrics || ''), vast: s.lettergrootte, breuk: s.nieuwePaginaBij }));
+  // Bij mash-ups staan de artiesten NIET in het boekje (inhoudstafel en kop): enkel
+  // "Mashup: Titel A / Titel B" (Geertrui, 29/10/2026). De Drive-naam blijft volledig.
+  const toonNaam = (naam) => /^\s*mash[\s-]*up\b/i.test(naam) ? naam.replace(/\s[-–—]\s.*$/, '').trim() : naam;
+  const songData = songs.map(s => ({ naam: s.naam, titel: toonNaam(s.naam), lines: lyricsToLines(s.lyrics || ''), vast: s.lettergrootte, verkleinen: !!s.verkleinen, breuk: s.nieuwePaginaBij }));
 
   const children = [];
   const toc = tocOpmaak(songData.length);
   children.push(...titleBlock(`${locatie} - ${datumNL}`));
   for (let k = 0; k < toc.lege; k++) children.push(empty());
-  songData.forEach((song, i) => children.push(tocEntry(`${i + 1}. ${song.naam}`, i === 0, toc)));
+  songData.forEach((song, i) => children.push(tocEntry(`${i + 1}. ${song.titel}`, i === 0, toc)));
 
   songData.forEach((song, i) => {
     const lines = song.lines.length ? stripLeadingTitleLine(song.naam, song.lines) : [];
     while (lines.length && !lines[lines.length - 1].text.trim()) lines.pop(); // lege regels op het einde tellen niet
     // Standaard 14 pt. "lettergrootte" in de payload (in pt) zet een andere grootte
     // vast; "verkleinen": true laat het liedje verkleinen tot het op één pagina past.
-    const kop = `${i + 1}. ${song.naam}`;
+    const kop = `${i + 1}. ${song.titel}`;
     SZ = song.vast ? Math.round(song.vast * 2) : song.verkleinen ? passendeGrootte(kop, lines) : 28;
     if (SZ !== 28) console.log(`  (${kop}: ${SZ / 2} pt)`);
     const auto = SZ === 28 && !song.breuk ? automatischPaginaEinde(kop, lines) : -1;
