@@ -187,8 +187,16 @@ en geef het `.docx`-bestand aan de gebruiker (SendUserFile of gelijkaardig).
   bestanden met dezelfde naam wegschrijft.
 - **Bij elke finale versie hoort een PDF** om naar de klant te sturen, naast de
   .docx in `zangboekjes`, met als naam
-  `JJJJ-MM-DD - Zie Ze Zingen - Zangboekje - Locatie.pdf`
-  (bv. `2026-11-17 - Zie Ze Zingen - Zangboekje - Seniorenweek CC Den Blank.pdf`). Maak ze met
+  `JJJJ-MM-DD - Zie Ze Zingen zangboekje - Locatie.pdf`
+  (bv. `2026-11-07 - Zie Ze Zingen zangboekje - Stadshal.pdf`). De .docx en de
+  Google Docs houden hun naamschema (`JJJJ-MM-DD Locatie.docx`). (Uitzondering:
+  het Seniorenweek-boekje van 2026-11-17 heeft nog de oudere PDF-naam
+  `… - Zie Ze Zingen - Zangboekje - …`; die blijft zo.)
+- **Subtitel onder ZIE ZE ZINGEN!** (veld `locatie` in de payload): gebruik de
+  titel van het evenement zoals op de website / het Facebook-event of in de
+  promotekst in Drive (zoek bv. op "Promo" + locatie), bv.
+  `Tedere singalong avond onder de Stadshal`. De bestandsnaam gebruikt de korte
+  locatie (`Stadshal`). Maak ze met
   `soffice --headless --convert-to pdf` (Anton moet geïnstalleerd zijn, bv. in
   `~/.fonts`; Calibri wordt dan het maatgelijke Carlito). De vorige PDF gaat mee
   naar `_oud` met hetzelfde `_temp_vN`-nummer als de vorige .docx.
@@ -217,6 +225,11 @@ en geef het `.docx`-bestand aan de gebruiker (SendUserFile of gelijkaardig).
   uitgelijnd op de liedjeslijst (onder de "1" van "15."). De laatste "Wie zijn we?"-pagina heeft geen
   voettekst; daar staan "Boek ons" / "Zing mee" links uitgelijnd, met één lege
   regel erboven.
+- Elk liedje staat op precies één pagina (paginanummer = liedjesnummer).
+  `generate.js` verkleint daarvoor zelf de letter van te lange liedjes (tot 9 pt)
+  en meldt dat in de uitvoer; bij meer dan 16 liedjes wordt de liedjeslijst op de
+  cover kleiner zodat ze op de eerste pagina past. Controleer na het genereren dat
+  het aantal pagina's = aantal liedjes + 2 is.
 - De eerste liedregel staat er altijd, ook als ze op de titel lijkt
   ("Meisjes!", "Kom van dat dak af"). Enkel een echte titelregel (kop, of
   "13. Titel - ARTIEST") wordt weggelaten.

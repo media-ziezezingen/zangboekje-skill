@@ -28,12 +28,37 @@ const antonBuffer    = fs.readFileSync(path.join(ASSETS, 'Anton-Regular.ttf'));
 // ─── Hulpfuncties voor opmaak (identiek aan de webapp) ────────────────────────
 
 function line(runs) {
-  return new Paragraph({ spacing: { before: 0, after: 0, line: 240, lineRule: 'auto' }, children: runs });
+  return new Paragraph({
+    spacing: { before: 0, after: 0, line: 240, lineRule: 'auto' },
+    // Bij verkleinde tekst ook de alineamarkering verkleinen, anders bepaalt die
+    // (standaard 12 pt) de regelhoogte en past het liedje nog niet op één pagina.
+    ...(SZ !== 28 ? { run: { size: SZ, font: 'Calibri' } } : {}),
+    children: runs,
+  });
 }
-function t(text, brk) { return new TextRun({ text, font: 'Calibri', size: 28, break: brk }); }
-function bold(text, brk) { return new TextRun({ text, font: 'Calibri', size: 28, bold: true, break: brk }); }
-function italic(text, brk) { return new TextRun({ text, font: 'Calibri', size: 28, italics: true, break: brk }); }
-function boldItalic(text, brk) { return new TextRun({ text, font: 'Calibri', size: 28, bold: true, italics: true, break: brk }); }
+// Lettergrootte (half-punten) van de liedtekst. Standaard 28 (= 14 pt); wordt per
+// liedje verkleind als het anders niet op één pagina past (zie passendeGrootte).
+let SZ = 28;
+function t(text, brk) { return new TextRun({ text, font: 'Calibri', size: SZ, break: brk }); }
+function bold(text, brk) { return new TextRun({ text, font: 'Calibri', size: SZ, bold: true, break: brk }); }
+function italic(text, brk) { return new TextRun({ text, font: 'Calibri', size: SZ, italics: true, break: brk }); }
+function boldItalic(text, brk) { return new TextRun({ text, font: 'Calibri', size: SZ, bold: true, italics: true, break: brk }); }
+
+// Elk liedje moet op één pagina passen, zodat paginanummer = liedjesnummer blijft.
+// Rekenwijze: beschikbare hoogte voor de tekst ≈ 660 pt (A4 min marges en voettekst);
+// een regel Calibri is ~1,22 × de lettergrootte hoog; op 14 pt passen ~68 tekens op
+// een regel (bij kleinere letters evenredig meer). Kies de grootste grootte
+// (14 → 9 pt) waarbij alles past.
+const HOOGTE_PT = 660, TEKENS_14PT = 68, KOP_PT = 14 * 1.22 + 6;
+function passendeGrootte(naam, lines) {
+  for (const sz of [28, 26, 24, 22, 21, 20, 19, 18]) {
+    const pt = sz / 2, regelhoogte = pt * 1.22, breedte = TEKENS_14PT * 28 / sz;
+    const regels = lines.reduce((n, l) => n + l.text.split('\v')
+      .reduce((m, seg) => m + Math.max(1, Math.ceil(seg.length / breedte)), 0), 0);
+    if (KOP_PT * Math.ceil(naam.length / TEKENS_14PT) + regels * regelhoogte <= HOOGTE_PT) return sz;
+  }
+  return 18;
+}
 function empty() { return line([t('')]); }
 
 function songHeading(text, { pageBreakBefore = false } = {}) {
@@ -43,11 +68,18 @@ function songHeading(text, { pageBreakBefore = false } = {}) {
     children: [new TextRun({ text, bold: true, font: 'Calibri', size: 28, underline: { type: UnderlineType.SINGLE } })],
   });
 }
-function tocEntry(text, first) {
+function tocEntry(text, first, { size = 28, before = 120 } = {}) {
   return new Paragraph({
-    spacing: { before: first ? 0 : 120, after: 0, line: 240, lineRule: 'auto' },
-    children: [new TextRun({ text, font: 'Calibri', size: 28 })],
+    spacing: { before: first ? 0 : before, after: 0, line: 240, lineRule: 'auto' },
+    children: [new TextRun({ text, font: 'Calibri', size })],
   });
+}
+// Liedjeslijst op de cover moet op de eerste pagina passen: bij veel liedjes
+// kleiner en dichter op elkaar (tot 16 liedjes: 14 pt, zoals altijd).
+function tocOpmaak(aantal) {
+  if (aantal <= 16) return { size: 28, before: 120, lege: 2 };
+  if (aantal <= 22) return { size: 24, before: 60, lege: 1 };
+  return { size: 20, before: 40, lege: 1 };
 }
 
 function anton(text, size, opts = {}) {
@@ -210,15 +242,19 @@ async function genereerZangboekje({ locatie, datum, songs }) {
   const songData = songs.map(s => ({ naam: s.naam, lines: lyricsToLines(s.lyrics || '') }));
 
   const children = [];
-  children.push(...titleBlock(`${locatie} - ${datumNL}`), empty(), empty());
-  songData.forEach((song, i) => children.push(tocEntry(`${i + 1}. ${song.naam}`, i === 0)));
+  const toc = tocOpmaak(songData.length);
+  children.push(...titleBlock(`${locatie} - ${datumNL}`));
+  for (let k = 0; k < toc.lege; k++) children.push(empty());
+  songData.forEach((song, i) => children.push(tocEntry(`${i + 1}. ${song.naam}`, i === 0, toc)));
 
   songData.forEach((song, i) => {
+    const lines = song.lines.length ? stripLeadingTitleLine(song.naam, song.lines) : [];
+    while (lines.length && !lines[lines.length - 1].text.trim()) lines.pop(); // lege regels op het einde tellen niet
+    SZ = passendeGrootte(`${i + 1}. ${song.naam}`, lines);
+    if (SZ !== 28) console.log(`  (${i + 1}. ${song.naam}: ${SZ / 2} pt zodat het op één pagina past)`);
     children.push(songHeading(`${i + 1}. ${song.naam}`, { pageBreakBefore: true }));
-    if (song.lines.length > 0) {
-      const lines = stripLeadingTitleLine(song.naam, song.lines);
-      children.push(...docLinesToParagraphs(lines));
-    }
+    children.push(...docLinesToParagraphs(lines));
+    SZ = 28;
   });
 
   const wieChildren = wieZijnWe();
