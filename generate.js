@@ -191,7 +191,14 @@ function docLinesToParagraphs(lines, { strofenBijeen = false, nieuwePaginaBij = 
   // nieuwePaginaBij: tekst van de regel waarmee de 2e pagina moet beginnen
   // (de eerste regel die deze tekst bevat krijgt een pagina-einde ervoor).
   const plain = (x) => x.replace(/\*/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
-  const breukIdx = nieuwePaginaBij ? lines.findIndex(l => plain(l.text).includes(plain(nieuwePaginaBij))) : -1;
+  // Eindigt de tekst op "#N" (bv. "REFREIN#2"), dan telt de N-de regel die de tekst bevat.
+  let breukIdx = -1;
+  if (nieuwePaginaBij) {
+    const m = nieuwePaginaBij.match(/^(.*?)\s*#(\d+)$/);
+    const zoek = plain(m ? m[1] : nieuwePaginaBij);
+    let nodig = m ? parseInt(m[2], 10) : 1;
+    breukIdx = lines.findIndex(l => plain(l.text).includes(zoek) && --nodig === 0);
+  }
   if (nieuwePaginaBij && breukIdx < 0) console.log(`  WAARSCHUWING: regel "${nieuwePaginaBij}" niet gevonden voor pagina-einde`);
   for (let k = 0; k < lines.length; k++) {
     const { text, style, para } = lines[k];
