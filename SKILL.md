@@ -172,6 +172,15 @@ en geef het `.docx`-bestand aan de gebruiker (SendUserFile of gelijkaardig).
   (Drive-map-id `1nyWhorPb3wIJAW06wZrEKjWAn8QfP3h1`; op de Mac:
   `~/Library/CloudStorage/GoogleDrive-geertruiziezedoen@gmail.com/Mijn Drive/0.ZZZ/REPERTOIRE ZZZ/zangboekjes`).
   Nooit los in de hoofdmap van Mijn Drive.
+- **Uitzondering: Gruut-boekjes** gaan in `REPERTOIRE ZZZ/Gruut 26-27 zangboekjes`
+  (Drive-map-id `1aKV3n6uwVPZSFzERM1Tfhj6FCgjP_aJ1`), naast de vorige Gruuts.
+  Naam `JJJJ-MM-DD Gruut N.docx`, subtitel `Gruut N - DD.MM.JJ` (veld `locatie` =
+  `Gruut N`). De data staan in de kop van "Alle liedjes van ZZZ.xlsx"
+  (bv. "Gruut 3 Ma 09/11").
+- Ontbreekt een liedtekst in de liedjesmappen, zoek ze dan in vorige zangboekjes
+  (ook oude Gruut-boekjes en "2023_Gruut_geheel") en bewaar ze als apart document
+  in `APARTE LIEDJESTEKSTEN`. Let op: Drive's zoekfunctie geeft valse treffers
+  (bv. "Teardrop" in Country Roads) — controleer de titel van het liedje.
 - De **finale versie** in `zangboekjes` heet gewoon `JJJJ-MM-DD Locatie.docx`,
   zonder suffix. Er staat per boekje maar één versie in `zangboekjes`.
 - **Alle vorige versies** (eerdere gegenereerde .docx'en en de Google Docs waarin
