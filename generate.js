@@ -38,8 +38,8 @@ function line(runs, keepNext = false, pageBreakBefore = false) {
     children: runs,
   });
 }
-// Lettergrootte (half-punten) van de liedtekst. Standaard 28 (= 14 pt); wordt per
-// liedje verkleind als het anders niet op één pagina past (zie passendeGrootte).
+// Lettergrootte (half-punten) van de liedtekst. Standaard 28 (= 14 pt) voor alle
+// liedjes; enkel verkleind als de payload dat vraagt (zie passendeGrootte).
 let SZ = 28;
 function t(text, brk) { return new TextRun({ text, font: 'Calibri', size: SZ, break: brk }); }
 function bold(text, brk) { return new TextRun({ text, font: 'Calibri', size: SZ, bold: true, break: brk }); }
@@ -60,6 +60,33 @@ function passendeGrootte(naam, lines) {
     if (KOP_PT * Math.ceil(naam.length / TEKENS_14PT) + regels * regelhoogte <= HOOGTE_PT) return sz;
   }
   return 18;
+}
+
+// Standaard staat alles op 14 pt (Geertrui, 29/10/2026). Past een liedje niet op één
+// pagina, dan loopt het over 2 pagina's. Het pagina-einde komt dan tussen twee
+// strofen, liefst zo dat pagina 2 begint met REFREIN of een vet refrein; anders bij
+// de laatste strofe die nog op pagina 1 past. Geeft de index van de eerste regel
+// van pagina 2 terug, of -1 als alles op één pagina past.
+function automatischPaginaEinde(naam, lines) {
+  const regelhoogte = 14 * 1.22;
+  const hoogte = (l) => l.text.split('\v').reduce((m, seg) => m + Math.max(1, Math.ceil(seg.length / TEKENS_14PT)), 0) * regelhoogte;
+  let gebruikt = KOP_PT * Math.ceil(naam.length / TEKENS_14PT);
+  const totaal = gebruikt + lines.reduce((n, l) => n + hoogte(l), 0);
+  if (totaal <= HOOGTE_PT) return -1;
+  let laatste = -1, laatsteRefrein = -1;
+  for (let k = 0; k < lines.length; k++) {
+    const strofeStart = k > 0 && !lines[k - 1].text.trim() && !!lines[k].text.trim();
+    // de lege regel vóór het pagina-einde valt weg, dus tel tot en met k-2
+    if (strofeStart && gebruikt - hoogte(lines[k - 1]) <= HOOGTE_PT) {
+      laatste = k;
+      const isRefrein = !!normalizeRefrein(lines[k].text.replace(/\v/g, ' ')) || getLineStyle(lines[k].para).isBold;
+      if (isRefrein) laatsteRefrein = k;
+    }
+    gebruikt += hoogte(lines[k]);
+  }
+  // REFREIN-start enkel kiezen als pagina 1 dan nog redelijk gevuld is (≥ 60%)
+  const kies = laatsteRefrein > 0 && laatsteRefrein >= laatste * 0.6 ? laatsteRefrein : laatste;
+  return kies;
 }
 function empty() { return line([t('')]); }
 
@@ -186,13 +213,13 @@ function songFooter() {
   });
 }
 
-function docLinesToParagraphs(lines, { strofenBijeen = false, nieuwePaginaBij = null } = {}) {
+function docLinesToParagraphs(lines, { strofenBijeen = false, nieuwePaginaBij = null, breukIndex = -1 } = {}) {
   const paragraphs = [];
   // nieuwePaginaBij: tekst van de regel waarmee de 2e pagina moet beginnen
   // (de eerste regel die deze tekst bevat krijgt een pagina-einde ervoor).
   const plain = (x) => x.replace(/\*/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
   // Eindigt de tekst op "#N" (bv. "REFREIN#2"), dan telt de N-de regel die de tekst bevat.
-  let breukIdx = -1;
+  let breukIdx = breukIndex;
   if (nieuwePaginaBij) {
     const m = nieuwePaginaBij.match(/^(.*?)\s*#(\d+)$/);
     const zoek = plain(m ? m[1] : nieuwePaginaBij);
@@ -270,12 +297,15 @@ async function genereerZangboekje({ locatie, datum, songs }) {
   songData.forEach((song, i) => {
     const lines = song.lines.length ? stripLeadingTitleLine(song.naam, song.lines) : [];
     while (lines.length && !lines[lines.length - 1].text.trim()) lines.pop(); // lege regels op het einde tellen niet
-    // "lettergrootte" in de payload (in pt) zet de grootte vast, ook als het liedje
-    // dan over meer dan één pagina loopt; anders automatisch passend gemaakt.
-    SZ = song.vast ? Math.round(song.vast * 2) : passendeGrootte(`${i + 1}. ${song.naam}`, lines);
-    if (SZ !== 28) console.log(`  (${i + 1}. ${song.naam}: ${SZ / 2} pt zodat het op één pagina past)`);
-    children.push(songHeading(`${i + 1}. ${song.naam}`, { pageBreakBefore: true }));
-    children.push(...docLinesToParagraphs(lines, { strofenBijeen: !!song.vast, nieuwePaginaBij: song.breuk }));
+    // Standaard 14 pt. "lettergrootte" in de payload (in pt) zet een andere grootte
+    // vast; "verkleinen": true laat het liedje verkleinen tot het op één pagina past.
+    const kop = `${i + 1}. ${song.naam}`;
+    SZ = song.vast ? Math.round(song.vast * 2) : song.verkleinen ? passendeGrootte(kop, lines) : 28;
+    if (SZ !== 28) console.log(`  (${kop}: ${SZ / 2} pt)`);
+    const auto = SZ === 28 && !song.breuk ? automatischPaginaEinde(kop, lines) : -1;
+    if (auto > 0) console.log(`  (${kop}: over 2 pagina's, pagina 2 begint met "${lines[auto].text.slice(0, 40)}")`);
+    children.push(songHeading(kop, { pageBreakBefore: true }));
+    children.push(...docLinesToParagraphs(lines, { strofenBijeen: SZ === 28 || !!song.vast, nieuwePaginaBij: song.breuk, breukIndex: auto }));
     SZ = 28;
   });
 

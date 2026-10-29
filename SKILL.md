@@ -234,19 +234,22 @@ en geef het `.docx`-bestand aan de gebruiker (SendUserFile of gelijkaardig).
   uitgelijnd op de liedjeslijst (onder de "1" van "15."). De laatste "Wie zijn we?"-pagina heeft geen
   voettekst; daar staan "Boek ons" / "Zing mee" links uitgelijnd, met één lege
   regel erboven.
-- Elk liedje staat liefst op precies één pagina (paginanummer = liedjesnummer).
-  `generate.js` verkleint daarvoor zelf de letter van te lange liedjes (tot 9 pt)
-  en meldt dat in de uitvoer. Meld dat altijd aan de gebruiker. Wil ze een
-  liedje toch op 14 pt (zoals Suzanne en Heroes in het Stadshal-boekje van
-  2026-11-07), zet dan in de payload bij dat liedje `"lettergrootte": 14`: het
-  loopt dan over 2 pagina's, met het pagina-einde altijd tussen twee strofen.
-  Waar de 2e pagina begint, kies je met `"nieuwePaginaBij": "<tekst van die
-  regel>"` (eerste regel die die tekst bevat; kies een stuk tekst dat er maar één
-  keer in voorkomt). Voorkeur van Geertrui: pagina 1 eindigt op een strofe en
-  pagina 2 begint met een refrein (Suzanne: `"And you want to travel with him"`;
-  Heroes: `"…we can be heroes"` = het laatste oe-oe-blok). Bij meer dan 16 liedjes wordt de liedjeslijst op de
+- **Lettergrootte is altijd 14 pt** (standaard sinds 29/10/2026, op vraag van
+  Geertrui): de letter wordt NIET meer verkleind. Past een liedje niet op één
+  pagina, dan loopt het over 2 pagina's. `generate.js` kiest het pagina-einde zelf
+  en meldt het in de uitvoer ("over 2 pagina's, pagina 2 begint met …"). Meld dat
+  aan de gebruiker. Het pagina-einde valt altijd tussen twee strofen, en waar
+  het kan zo dat pagina 2 begint met REFREIN of een vet refrein. Dat is de
+  voorkeur van Geertrui: pagina 1 eindigt op een strofe, pagina 2 start met een
+  refrein. Het levert vanzelf haar keuzes voor Stadshal 2026-11-07 op (Suzanne:
+  "And you want to travel with him"; Heroes: het laatste oe-oe-blok).
+  Een ander pagina-einde kies je in de payload met `"nieuwePaginaBij": "<tekst van die
+  regel>"` (eerste regel die die tekst bevat; `"REFREIN#2"` = de 2e regel met
+  REFREIN). Enkel als Geertrui er expliciet om vraagt: `"lettergrootte": <pt>`
+  zet een andere vaste grootte, `"verkleinen": true` verkleint tot het op één
+  pagina past. Bij meer dan 16 liedjes wordt de liedjeslijst op de
   cover kleiner zodat ze op de eerste pagina past. Controleer na het genereren dat
-  het aantal pagina's = aantal liedjes + 2 is (plus 1 per liedje dat bewust over 2 pagina's loopt).
+  het aantal pagina's = aantal liedjes + 2 + het aantal liedjes over 2 pagina's is.
 - De eerste liedregel staat er altijd, ook als ze op de titel lijkt
   ("Meisjes!", "Kom van dat dak af"). Enkel een echte titelregel (kop, of
   "13. Titel - ARTIEST") wordt weggelaten.
