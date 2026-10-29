@@ -36,8 +36,13 @@ Haal vóór je begint de laatste versie op, zodat aanpassingen van Thibault
 (opmaak, teksten, fixes) automatisch meekomen:
 
 ```bash
-git fetch origin && git reset --hard origin/main
+git fetch origin && git rebase origin/main
 ```
+
+**Niet** `git reset --hard`: in deze map staan lokale aanpassingen (commits op de
+branch `nummering-en-oud-regel`) die niet naar GitHub gepusht worden en anders
+verloren gaan. Lukt de rebase niet (conflict), doe dan `git rebase --abort` en
+werk verder met de lokale versie.
 
 (Working directory = deze skill-map.) De skill is alleen-lezen voor gebruikers: enkel Thibault past hem aan (in de
 GitHub-repo); lokale wijzigingen in deze map worden bij elke update overschreven.
@@ -147,6 +152,28 @@ node generate.js tmp/payload.json "tmp/2026-10-22 WZC Ter Hovingen.docx" "G:/Mij
 Bevestig het resultaat (output toont "GEKOPIEERD NAAR DRIVE-MAP" als het gelukt is)
 en geef het `.docx`-bestand aan de gebruiker (SendUserFile of gelijkaardig).
 
+### Waar de bestanden komen (afspraken met Geertrui)
+
+- **Zangboekjes** gaan in de werkmap `zangboekjes`
+  (Drive-map-id `1nyWhorPb3wIJAW06wZrEKjWAn8QfP3h1`; op de Mac:
+  `~/Library/CloudStorage/GoogleDrive-geertruiziezedoen@gmail.com/Mijn Drive/0.ZZZ/REPERTOIRE ZZZ/zangboekjes`).
+  Nooit los in de hoofdmap van Mijn Drive.
+- Bestandsnaam van de te versturen versie: `JJJJ-MM-DD Locatie_send_v1.docx`
+  (volgende versie `_send_v2`, enz.).
+- **Alle vorige versies** (eerdere gegenereerde .docx'en en de Google Docs waarin
+  Geertrui met de hand aanpaste) gaan naar de submap `zangboekjes/_oud`
+  (Drive-map-id `1nQonofZwCq4rHGCva2SIJE9DlP0DvAkA`), nooit naar de prullenbak: ze
+  wil haar handmatige aanpassingen kunnen terugzien.
+- **Liedteksten** gaan in `APARTE LIEDJESTEKSTEN`. Wordt een liedtekst vervangen,
+  hernoem de oude dan met suffix `_oud` (niet verwijderen) en maak een nieuw
+  document met dezelfde titel. Maak een nieuw liedjesdocument via HTML-import:
+  titel als `<h3><b>…</b></h3>`, elke regel een eigen `<p>`, vette regels in
+  `<b>`, en tussen strofen `<p>&nbsp;</p>` (een lege `<p></p>` valt weg bij de
+  import).
+- Handmatige aanpassingen die Geertrui in een boekje maakt: lees ze terug, neem
+  opmaakwijzigingen op in `generate.js` en tekstwijzigingen in de liedteksten in
+  Drive, zodat het volgende boekje ze vanzelf heeft.
+
 ## Kwaliteitscontrole
 
 - De cover toont de volledige liedjeslijst.
@@ -155,8 +182,12 @@ en geef het `.docx`-bestand aan de gebruiker (SendUserFile of gelijkaardig).
   veel af van de opgegeven `naam`; pas dan zo nodig de `naam` aan zodat hij dichter
   bij de brontekst-titel ligt.
 - Een herhaald refrein staat er als kort **REFREIN**, niet als de volledige tekst.
-- Elke pagina behalve de eerste en de laatste heeft in de voettekst paginanummer
-  links, logo in het midden, QR rechts. De nummering start op 0 (cover), zodat het
+- Elke pagina behalve de eerste en de laatste heeft in de voettekst logo links,
+  paginanummer in het midden, QR rechts. De nummering start op 0 (cover), zodat het
   paginanummer overeenkomt met het liedjesnummer. De eerste pagina toont onderaan
   logo + contactgegevens naast elkaar. De laatste "Wie zijn we?"-pagina heeft geen
-  voettekst.
+  voettekst; daar staan "Boek ons" / "Zing mee" links uitgelijnd, met één lege
+  regel erboven.
+- De eerste liedregel staat er altijd, ook als ze op de titel lijkt
+  ("Meisjes!", "Kom van dat dak af"). Enkel een echte titelregel (kop, of
+  "13. Titel - ARTIEST") wordt weggelaten.

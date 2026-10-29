@@ -98,9 +98,9 @@ function footerTable(columnWidths, cells, { alignment } = {}) {
   });
 }
 
-function pageNumberParagraph() {
+function pageNumberParagraph(alignment = AlignmentType.CENTER) {
   return new Paragraph({
-    alignment: AlignmentType.LEFT,
+    alignment,
     spacing: { before: 0, after: 0 },
     children: [new TextRun({ children: [PageNumber.CURRENT], font: 'Calibri', size: 28 })],
   });
@@ -128,8 +128,9 @@ function firstPageFooter() { return new Footer({ children: logoAndContact(165) }
 function songFooter() {
   return new Footer({
     children: [footerTable([2111, 4000, 2819], [
-      [pageNumberParagraph()],
-      [logoParagraph(115)],
+      // Logo links, paginanummer in het midden, QR rechts.
+      [logoParagraph(115, AlignmentType.LEFT)],
+      [pageNumberParagraph(AlignmentType.CENTER)],
       [new Paragraph({
         alignment: AlignmentType.RIGHT,
         spacing: { before: 0, after: 0 },
@@ -176,7 +177,9 @@ function wieZijnWe() {
       spacing: { before: i === 0 ? 240 : 0, after: 180, line: 276, lineRule: 'auto' },
       children: [t(text)],
     })),
-    ...contactParagraphs(AlignmentType.CENTER),
+    // Lege regel (Calibri 14) tussen de tekst en de contactgegevens, die links uitgelijnd staan.
+    new Paragraph({ spacing: { before: 0, after: 180, line: 276, lineRule: 'auto' }, children: [t('')] }),
+    ...contactParagraphs(AlignmentType.LEFT),
   ];
 }
 
