@@ -103,7 +103,10 @@ Schrijf (Write-tool) een JSON-bestand, bv. naar
   ook wat in de liedjeslijst op de cover én als kop boven het liedje komt). Neem de
   schrijfwijze van de gebruiker niet over als die afwijkt van de bestandsnaam.
   Naamgeving (afspraak met Geertrui):
-  - Gewoon liedje: `Titel - ARTIEST`, bv. `J’attendrai - RINA KETTY`.
+  - Gewoon liedje: `Titel - ARTIEST`, bv. `J’attendrai - RINA KETTY`. De artiest
+    staat **altijd in drukletters** (dus `Rien de rien - EDITH PIAF`, niet
+    `Edith Piaf`). Staat een bestand in Drive met de artiest niet in drukletters,
+    hernoem het dan (nieuw document met juiste titel + kop, oude met `_oud`).
   - Mashup/medley: begint met `Mash-up: `, de liedjes gescheiden door ` / `, en
     eventueel de artiesten erachter na ` - `, ook gescheiden door ` / `. Bv.
     `Mash-up: Kleine Cafe / Twee ogen zo blauw / Champs-elysées`,
@@ -182,8 +185,10 @@ en geef het `.docx`-bestand aan de gebruiker (SendUserFile of gelijkaardig).
   volgende `_temp_vN`-nummer en zet de nieuwe zonder suffix in `zangboekjes`.
   Wacht tot de verplaatsing op de Mac gesynchroniseerd is vóór je de nieuwe
   bestanden met dezelfde naam wegschrijft.
-- **Bij elke finale versie hoort een PDF** met dezelfde naam
-  (`JJJJ-MM-DD Locatie.pdf`), naast de .docx in `zangboekjes`. Maak ze met
+- **Bij elke finale versie hoort een PDF** om naar de klant te sturen, naast de
+  .docx in `zangboekjes`, met als naam
+  `JJJJ-MM-DD - Zie Ze Zingen - Zangboekje - Locatie.pdf`
+  (bv. `2026-11-17 - Zie Ze Zingen - Zangboekje - Seniorenweek CC Den Blank.pdf`). Maak ze met
   `soffice --headless --convert-to pdf` (Anton moet geïnstalleerd zijn, bv. in
   `~/.fonts`; Calibri wordt dan het maatgelijke Carlito). De vorige PDF gaat mee
   naar `_oud` met hetzelfde `_temp_vN`-nummer als de vorige .docx.
