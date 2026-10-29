@@ -99,8 +99,19 @@ Schrijf (Write-tool) een JSON-bestand, bv. naar
 }
 ```
 
-- `naam`: titel + artiest, zoals die in de Drive-bestandsnaam staat (of zoals de
-  gebruiker het opgaf als dat netter is).
+- `naam`: titel + artiest, **exact zoals die in de Drive-bestandsnaam staat** (dat is
+  ook wat in de liedjeslijst op de cover én als kop boven het liedje komt). Neem de
+  schrijfwijze van de gebruiker niet over als die afwijkt van de bestandsnaam.
+  Naamgeving (afspraak met Geertrui):
+  - Gewoon liedje: `Titel - ARTIEST`, bv. `J’attendrai - RINA KETTY`.
+  - Mashup/medley: begint met `Mash-up: `, de liedjes gescheiden door ` / `, en
+    eventueel de artiesten erachter na ` - `, ook gescheiden door ` / `. Bv.
+    `Mash-up: Kleine Cafe / Twee ogen zo blauw / Champs-elysées`,
+    `Mash-up: What a wonderful world / Thank you for the music - LOUIS ARMSTRONG / ABBA`,
+    `Mash-up: Leef / De Meeste dromen zijn bedrog / Bella Ciao`.
+  - Vind je in Drive een mashup die nog niet zo heet (bv. "Mash up A + B",
+    "A, B, C MEDLEY"), stel dan voor om ze te hernoemen (nieuw document met de
+    juiste titel + kop, oude met suffix `_oud`).
 - `lyrics`: de opgehaalde tekst, **letterlijk en ongewijzigd** (de connector levert
   markdown: `**vet**`, `*cursief*`, `### kop`, lege alinea's als regel met spaties — het
   script begrijpt dat formaat zelf, ook de `****`-artefacten tussen vette regels).
