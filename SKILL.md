@@ -180,6 +180,13 @@ en geef het `.docx`-bestand aan de gebruiker (SendUserFile of gelijkaardig).
   `_temp_vN`-versies, nummer dan verder.
 - Komt er een nieuwe finale versie: verplaats de vorige finale naar `_oud` met het
   volgende `_temp_vN`-nummer en zet de nieuwe zonder suffix in `zangboekjes`.
+  Wacht tot de verplaatsing op de Mac gesynchroniseerd is vóór je de nieuwe
+  bestanden met dezelfde naam wegschrijft.
+- **Bij elke finale versie hoort een PDF** met dezelfde naam
+  (`JJJJ-MM-DD Locatie.pdf`), naast de .docx in `zangboekjes`. Maak ze met
+  `soffice --headless --convert-to pdf` (Anton moet geïnstalleerd zijn, bv. in
+  `~/.fonts`; Calibri wordt dan het maatgelijke Carlito). De vorige PDF gaat mee
+  naar `_oud` met hetzelfde `_temp_vN`-nummer als de vorige .docx.
 - **Liedteksten** gaan in `APARTE LIEDJESTEKSTEN`. Wordt een liedtekst vervangen,
   hernoem de oude dan met suffix `_oud` (niet verwijderen) en maak een nieuw
   document met dezelfde titel. Maak een nieuw liedjesdocument via HTML-import:
@@ -201,7 +208,8 @@ en geef het `.docx`-bestand aan de gebruiker (SendUserFile of gelijkaardig).
 - Elke pagina behalve de eerste en de laatste heeft in de voettekst logo links,
   paginanummer in het midden, QR rechts. De nummering start op 0 (cover), zodat het
   paginanummer overeenkomt met het liedjesnummer. De eerste pagina toont onderaan
-  logo + contactgegevens naast elkaar. De laatste "Wie zijn we?"-pagina heeft geen
+  logo + contactgegevens naast elkaar; de cirkel van het logo staat links
+  uitgelijnd op de liedjeslijst (onder de "1" van "15."). De laatste "Wie zijn we?"-pagina heeft geen
   voettekst; daar staan "Boek ons" / "Zing mee" links uitgelijnd, met één lege
   regel erboven.
 - De eerste liedregel staat er altijd, ook als ze op de titel lijkt

@@ -19,6 +19,8 @@ const {
 
 const ASSETS = path.join(__dirname, 'assets');
 const logoBuffer     = fs.readFileSync(path.join(ASSETS, 'docx-logo.png'));
+const logoLinksBuffer = fs.readFileSync(path.join(ASSETS, 'docx-logo-links.png')); // zonder transparante rand links
+const LOGO_W = 607, LOGO_LINKS_W = 507;
 const qrTitleBuffer  = fs.readFileSync(path.join(ASSETS, 'docx-qr-titel.png'));
 const qrFooterBuffer = fs.readFileSync(path.join(ASSETS, 'docx-qr-voet.png'));
 const antonBuffer    = fs.readFileSync(path.join(ASSETS, 'Anton-Regular.ttf'));
@@ -122,7 +124,17 @@ function contactParagraphs(alignment = AlignmentType.LEFT) {
 }
 // Logo en contactgegevens naast elkaar (zoals de blauwdruk), als geheel gecentreerd.
 function logoAndContact(px) {
-  return [footerTable([2800, 5430], [[logoParagraph(px)], contactParagraphs()])];
+  // Eerste pagina: de cirkel van het logo staat links uitgelijnd op de
+  // liedjeslijst (zelfde lijn als de "1" van "15."). Daarvoor een versie van het
+  // logo zonder de transparante rand links (100 van 607 px), links uitgelijnd;
+  // even groot en op dezelfde hoogte als voorheen.
+  const breedte = Math.round(px * LOGO_LINKS_W / LOGO_W);
+  const logo = new Paragraph({
+    alignment: AlignmentType.LEFT,
+    spacing: { before: 0, after: 0 },
+    children: [new ImageRun({ data: logoLinksBuffer, transformation: { width: breedte, height: px } })],
+  });
+  return [footerTable([2800, 5430], [[logo], contactParagraphs()])];
 }
 function firstPageFooter() { return new Footer({ children: logoAndContact(165) }); }
 function songFooter() {
