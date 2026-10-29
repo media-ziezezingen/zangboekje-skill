@@ -225,11 +225,14 @@ en geef het `.docx`-bestand aan de gebruiker (SendUserFile of gelijkaardig).
   uitgelijnd op de liedjeslijst (onder de "1" van "15."). De laatste "Wie zijn we?"-pagina heeft geen
   voettekst; daar staan "Boek ons" / "Zing mee" links uitgelijnd, met één lege
   regel erboven.
-- Elk liedje staat op precies één pagina (paginanummer = liedjesnummer).
+- Elk liedje staat liefst op precies één pagina (paginanummer = liedjesnummer).
   `generate.js` verkleint daarvoor zelf de letter van te lange liedjes (tot 9 pt)
-  en meldt dat in de uitvoer; bij meer dan 16 liedjes wordt de liedjeslijst op de
+  en meldt dat in de uitvoer. Meld dat altijd aan de gebruiker. Wil ze een
+  liedje toch op 14 pt (zoals Suzanne en Heroes in het Stadshal-boekje van
+  2026-11-07), zet dan in de payload bij dat liedje `"lettergrootte": 14`: het
+  loopt dan over 2 pagina's, met het pagina-einde altijd tussen twee strofen; bij meer dan 16 liedjes wordt de liedjeslijst op de
   cover kleiner zodat ze op de eerste pagina past. Controleer na het genereren dat
-  het aantal pagina's = aantal liedjes + 2 is.
+  het aantal pagina's = aantal liedjes + 2 is (plus 1 per liedje dat bewust over 2 pagina's loopt).
 - De eerste liedregel staat er altijd, ook als ze op de titel lijkt
   ("Meisjes!", "Kom van dat dak af"). Enkel een echte titelregel (kop, of
   "13. Titel - ARTIEST") wordt weggelaten.

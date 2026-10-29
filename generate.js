@@ -27,9 +27,10 @@ const antonBuffer    = fs.readFileSync(path.join(ASSETS, 'Anton-Regular.ttf'));
 
 // ─── Hulpfuncties voor opmaak (identiek aan de webapp) ────────────────────────
 
-function line(runs) {
+function line(runs, keepNext = false) {
   return new Paragraph({
     spacing: { before: 0, after: 0, line: 240, lineRule: 'auto' },
+    ...(keepNext ? { keepNext: true } : {}),
     // Bij verkleinde tekst ook de alineamarkering verkleinen, anders bepaalt die
     // (standaard 12 pt) de regelhoogte en past het liedje nog niet op één pagina.
     ...(SZ !== 28 ? { run: { size: SZ, font: 'Calibri' } } : {}),
@@ -184,13 +185,17 @@ function songFooter() {
   });
 }
 
-function docLinesToParagraphs(lines) {
+function docLinesToParagraphs(lines, { strofenBijeen = false } = {}) {
   const paragraphs = [];
-  for (const { text, style, para } of lines) {
+  for (let k = 0; k < lines.length; k++) {
+    const { text, style, para } = lines[k];
+    // Loopt een liedje over 2 pagina's: hou elke strofe bij elkaar (pagina-einde
+    // alleen tussen strofen) door elke regel aan de volgende te koppelen.
+    const keep = strofenBijeen && !!text.trim() && k + 1 < lines.length && !!lines[k + 1].text.trim();
     if (!text.trim() && style === 'NORMAL_TEXT') { paragraphs.push(empty()); continue; }
 
     const refreinText = normalizeRefrein(text.replace(/\v/g, ' '));
-    if (refreinText) { paragraphs.push(line([bold(refreinText)])); continue; }
+    if (refreinText) { paragraphs.push(line([bold(refreinText)], keep)); continue; }
 
     const { isBold, isItalic } = getLineStyle(para);
 
@@ -200,7 +205,7 @@ function docLinesToParagraphs(lines) {
       const styleFn = isBold && isItalic ? boldItalic : isBold ? bold : isItalic ? italic : t;
       const segments = text.split('\v');
       const runs = segments.map((seg, i) => styleFn(seg, i > 0 ? 1 : undefined));
-      paragraphs.push(line(runs));
+      paragraphs.push(line(runs, keep));
     }
   }
   return paragraphs;
@@ -239,7 +244,7 @@ async function genereerZangboekje({ locatie, datum, songs }) {
     ? datum
     : `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getFullYear()).slice(-2)}`;
 
-  const songData = songs.map(s => ({ naam: s.naam, lines: lyricsToLines(s.lyrics || '') }));
+  const songData = songs.map(s => ({ naam: s.naam, lines: lyricsToLines(s.lyrics || ''), vast: s.lettergrootte }));
 
   const children = [];
   const toc = tocOpmaak(songData.length);
@@ -250,10 +255,12 @@ async function genereerZangboekje({ locatie, datum, songs }) {
   songData.forEach((song, i) => {
     const lines = song.lines.length ? stripLeadingTitleLine(song.naam, song.lines) : [];
     while (lines.length && !lines[lines.length - 1].text.trim()) lines.pop(); // lege regels op het einde tellen niet
-    SZ = passendeGrootte(`${i + 1}. ${song.naam}`, lines);
+    // "lettergrootte" in de payload (in pt) zet de grootte vast, ook als het liedje
+    // dan over meer dan één pagina loopt; anders automatisch passend gemaakt.
+    SZ = song.vast ? Math.round(song.vast * 2) : passendeGrootte(`${i + 1}. ${song.naam}`, lines);
     if (SZ !== 28) console.log(`  (${i + 1}. ${song.naam}: ${SZ / 2} pt zodat het op één pagina past)`);
     children.push(songHeading(`${i + 1}. ${song.naam}`, { pageBreakBefore: true }));
-    children.push(...docLinesToParagraphs(lines));
+    children.push(...docLinesToParagraphs(lines, { strofenBijeen: !!song.vast }));
     SZ = 28;
   });
 
