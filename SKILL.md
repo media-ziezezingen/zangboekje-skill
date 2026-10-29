@@ -230,7 +230,12 @@ en geef het `.docx`-bestand aan de gebruiker (SendUserFile of gelijkaardig).
   en meldt dat in de uitvoer. Meld dat altijd aan de gebruiker. Wil ze een
   liedje toch op 14 pt (zoals Suzanne en Heroes in het Stadshal-boekje van
   2026-11-07), zet dan in de payload bij dat liedje `"lettergrootte": 14`: het
-  loopt dan over 2 pagina's, met het pagina-einde altijd tussen twee strofen; bij meer dan 16 liedjes wordt de liedjeslijst op de
+  loopt dan over 2 pagina's, met het pagina-einde altijd tussen twee strofen.
+  Waar de 2e pagina begint, kies je met `"nieuwePaginaBij": "<tekst van die
+  regel>"` (eerste regel die die tekst bevat; kies een stuk tekst dat er maar één
+  keer in voorkomt). Voorkeur van Geertrui: pagina 1 eindigt op een strofe en
+  pagina 2 begint met een refrein (Suzanne: `"And you want to travel with him"`;
+  Heroes: `"…we can be heroes"` = het laatste oe-oe-blok). Bij meer dan 16 liedjes wordt de liedjeslijst op de
   cover kleiner zodat ze op de eerste pagina past. Controleer na het genereren dat
   het aantal pagina's = aantal liedjes + 2 is (plus 1 per liedje dat bewust over 2 pagina's loopt).
 - De eerste liedregel staat er altijd, ook als ze op de titel lijkt

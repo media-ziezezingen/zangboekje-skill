@@ -27,10 +27,11 @@ const antonBuffer    = fs.readFileSync(path.join(ASSETS, 'Anton-Regular.ttf'));
 
 // ─── Hulpfuncties voor opmaak (identiek aan de webapp) ────────────────────────
 
-function line(runs, keepNext = false) {
+function line(runs, keepNext = false, pageBreakBefore = false) {
   return new Paragraph({
     spacing: { before: 0, after: 0, line: 240, lineRule: 'auto' },
     ...(keepNext ? { keepNext: true } : {}),
+    ...(pageBreakBefore ? { pageBreakBefore: true } : {}),
     // Bij verkleinde tekst ook de alineamarkering verkleinen, anders bepaalt die
     // (standaard 12 pt) de regelhoogte en past het liedje nog niet op één pagina.
     ...(SZ !== 28 ? { run: { size: SZ, font: 'Calibri' } } : {}),
@@ -185,17 +186,24 @@ function songFooter() {
   });
 }
 
-function docLinesToParagraphs(lines, { strofenBijeen = false } = {}) {
+function docLinesToParagraphs(lines, { strofenBijeen = false, nieuwePaginaBij = null } = {}) {
   const paragraphs = [];
+  // nieuwePaginaBij: tekst van de regel waarmee de 2e pagina moet beginnen
+  // (de eerste regel die deze tekst bevat krijgt een pagina-einde ervoor).
+  const plain = (x) => x.replace(/\*/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const breukIdx = nieuwePaginaBij ? lines.findIndex(l => plain(l.text).includes(plain(nieuwePaginaBij))) : -1;
+  if (nieuwePaginaBij && breukIdx < 0) console.log(`  WAARSCHUWING: regel "${nieuwePaginaBij}" niet gevonden voor pagina-einde`);
   for (let k = 0; k < lines.length; k++) {
     const { text, style, para } = lines[k];
     // Loopt een liedje over 2 pagina's: hou elke strofe bij elkaar (pagina-einde
     // alleen tussen strofen) door elke regel aan de volgende te koppelen.
     const keep = strofenBijeen && !!text.trim() && k + 1 < lines.length && !!lines[k + 1].text.trim();
+    if (breukIdx > 0 && k === breukIdx - 1 && !text.trim()) continue; // lege regel vóór het pagina-einde weglaten
+    const br = k === breukIdx;
     if (!text.trim() && style === 'NORMAL_TEXT') { paragraphs.push(empty()); continue; }
 
     const refreinText = normalizeRefrein(text.replace(/\v/g, ' '));
-    if (refreinText) { paragraphs.push(line([bold(refreinText)], keep)); continue; }
+    if (refreinText) { paragraphs.push(line([bold(refreinText)], keep, br)); continue; }
 
     const { isBold, isItalic } = getLineStyle(para);
 
@@ -205,7 +213,7 @@ function docLinesToParagraphs(lines, { strofenBijeen = false } = {}) {
       const styleFn = isBold && isItalic ? boldItalic : isBold ? bold : isItalic ? italic : t;
       const segments = text.split('\v');
       const runs = segments.map((seg, i) => styleFn(seg, i > 0 ? 1 : undefined));
-      paragraphs.push(line(runs, keep));
+      paragraphs.push(line(runs, keep, br));
     }
   }
   return paragraphs;
@@ -244,7 +252,7 @@ async function genereerZangboekje({ locatie, datum, songs }) {
     ? datum
     : `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getFullYear()).slice(-2)}`;
 
-  const songData = songs.map(s => ({ naam: s.naam, lines: lyricsToLines(s.lyrics || ''), vast: s.lettergrootte }));
+  const songData = songs.map(s => ({ naam: s.naam, lines: lyricsToLines(s.lyrics || ''), vast: s.lettergrootte, breuk: s.nieuwePaginaBij }));
 
   const children = [];
   const toc = tocOpmaak(songData.length);
@@ -260,7 +268,7 @@ async function genereerZangboekje({ locatie, datum, songs }) {
     SZ = song.vast ? Math.round(song.vast * 2) : passendeGrootte(`${i + 1}. ${song.naam}`, lines);
     if (SZ !== 28) console.log(`  (${i + 1}. ${song.naam}: ${SZ / 2} pt zodat het op één pagina past)`);
     children.push(songHeading(`${i + 1}. ${song.naam}`, { pageBreakBefore: true }));
-    children.push(...docLinesToParagraphs(lines, { strofenBijeen: !!song.vast }));
+    children.push(...docLinesToParagraphs(lines, { strofenBijeen: !!song.vast, nieuwePaginaBij: song.breuk }));
     SZ = 28;
   });
 
