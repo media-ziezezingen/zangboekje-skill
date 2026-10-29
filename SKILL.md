@@ -169,12 +169,17 @@ en geef het `.docx`-bestand aan de gebruiker (SendUserFile of gelijkaardig).
   (Drive-map-id `1nyWhorPb3wIJAW06wZrEKjWAn8QfP3h1`; op de Mac:
   `~/Library/CloudStorage/GoogleDrive-geertruiziezedoen@gmail.com/Mijn Drive/0.ZZZ/REPERTOIRE ZZZ/zangboekjes`).
   Nooit los in de hoofdmap van Mijn Drive.
-- Bestandsnaam van de te versturen versie: `JJJJ-MM-DD Locatie_send_v1.docx`
-  (volgende versie `_send_v2`, enz.).
+- De **finale versie** in `zangboekjes` heet gewoon `JJJJ-MM-DD Locatie.docx`,
+  zonder suffix. Er staat per boekje maar één versie in `zangboekjes`.
 - **Alle vorige versies** (eerdere gegenereerde .docx'en en de Google Docs waarin
   Geertrui met de hand aanpaste) gaan naar de submap `zangboekjes/_oud`
   (Drive-map-id `1nQonofZwCq4rHGCva2SIJE9DlP0DvAkA`), nooit naar de prullenbak: ze
-  wil haar handmatige aanpassingen kunnen terugzien.
+  wil haar handmatige aanpassingen kunnen terugzien. Hernoem ze daar naar
+  `JJJJ-MM-DD Locatie_temp_v1`, `_temp_v2`, ... (genummerd op aanmaakdatum, oudste
+  = v1; een .docx houdt zijn extensie, bv. `_temp_v3.docx`). Staan er al
+  `_temp_vN`-versies, nummer dan verder.
+- Komt er een nieuwe finale versie: verplaats de vorige finale naar `_oud` met het
+  volgende `_temp_vN`-nummer en zet de nieuwe zonder suffix in `zangboekjes`.
 - **Liedteksten** gaan in `APARTE LIEDJESTEKSTEN`. Wordt een liedtekst vervangen,
   hernoem de oude dan met suffix `_oud` (niet verwijderen) en maak een nieuw
   document met dezelfde titel. Maak een nieuw liedjesdocument via HTML-import:
