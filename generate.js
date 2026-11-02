@@ -77,7 +77,8 @@ function automatischPaginaEinde(naam, lines) {
   for (let k = 0; k < lines.length; k++) {
     const strofeStart = k > 0 && !lines[k - 1].text.trim() && !!lines[k].text.trim();
     // de lege regel vóór het pagina-einde valt weg, dus tel tot en met k-2
-    if (strofeStart && gebruikt - hoogte(lines[k - 1]) <= HOOGTE_PT) {
+    // de lege regel vóór het pagina-einde wordt de ">>"-regel, dus die telt mee
+    if (strofeStart && gebruikt <= HOOGTE_PT) {
       laatste = k;
       const isRefrein = !!normalizeRefrein(lines[k].text.replace(/\v/g, ' ')) || getLineStyle(lines[k].para).isBold;
       if (isRefrein) laatsteRefrein = k;
@@ -232,7 +233,11 @@ function docLinesToParagraphs(lines, { strofenBijeen = false, nieuwePaginaBij = 
     // Loopt een liedje over 2 pagina's: hou elke strofe bij elkaar (pagina-einde
     // alleen tussen strofen) door elke regel aan de volgende te koppelen.
     const keep = strofenBijeen && !!text.trim() && k + 1 < lines.length && !!lines[k + 1].text.trim();
-    if (breukIdx > 0 && k === breukIdx - 1 && !text.trim()) continue; // lege regel vóór het pagina-einde weglaten
+    // Loopt het liedje verder op de volgende pagina, dan komt er onderaan pagina 1
+    // een vette ">>" (Geertrui, 02/11/2026). Die vervangt de lege regel vóór het
+    // pagina-einde; staat daar geen lege regel, dan komt ">>" net vóór het einde.
+    if (breukIdx > 0 && k === breukIdx - 1 && !text.trim()) { paragraphs.push(line([bold('>>')])); continue; }
+    if (breukIdx > 0 && k === breukIdx && (k === 0 || !!lines[k - 1].text.trim())) paragraphs.push(line([bold('>>')]));
     const br = k === breukIdx;
     if (!text.trim() && style === 'NORMAL_TEXT') { paragraphs.push(empty()); continue; }
 

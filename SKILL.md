@@ -248,6 +248,11 @@ en geef het `.docx`-bestand aan de gebruiker (SendUserFile of gelijkaardig).
   voorkeur van Geertrui: pagina 1 eindigt op een strofe, pagina 2 start met een
   refrein. Het levert vanzelf haar keuzes voor Stadshal 2026-11-07 op (Suzanne:
   "And you want to travel with him"; Heroes: het laatste oe-oe-blok).
+  **Loopt een liedje verder op de volgende pagina, dan staat onderaan pagina 1
+  een vette `>>`** (Geertrui, 02/11/2026, Gruut 3). Die staat op een eigen regel
+  net onder de laatste regel van pagina 1, op de plaats van de lege regel vóór het
+  pagina-einde. `generate.js` zet hem er zelf bij, ook bij een gekozen
+  `nieuwePaginaBij`.
   Een ander pagina-einde kies je in de payload met `"nieuwePaginaBij": "<tekst van die
   regel>"` (eerste regel die die tekst bevat; `"REFREIN#2"` = de 2e regel met
   REFREIN). Enkel als Geertrui er expliciet om vraagt: `"lettergrootte": <pt>`
