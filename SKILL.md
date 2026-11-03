@@ -251,6 +251,16 @@ liedjes je toevoegde, ook als het er geen zijn.
   in Google Sheets, dan kan ze je wijzigingen overschrijven: vraag haar het te
   sluiten, en controleer bij een volgende keer of eerder toegevoegde liedjes er
   nog staan. Hulpscript: `scripts/excel-rijen-invoegen.py`.
+- **Dubbels opruimen** (Geertrui, 03/11/2026): in de Excel worden dubbele rijen
+  samengevoegd tot één rij, met alle x'en en toonhoogtes van beide rijen. In
+  APARTE LIEDJESTEKSTEN mogen `_oud`-documenten weg, en echte kopieën (zelfde
+  liedje, zelfde tekst, hoogstens andere opmaak) worden samengevoegd. Hou dan de
+  versie met de juiste naam (`Titel - ARTIEST`) en het vette refrein. Mash-ups
+  blijven altijd, ook als de losse liedjes apart bestaan. Een andere versie van
+  hetzelfde liedje (bv. kort tegenover volledig) laat je staan en meld je. Foute
+  spelling in een naam: verbeter ze, of gooi de fout gespelde weg als er al een
+  juiste versie is. Bestanden van anderen (Karen, Katia, Rune, Thibault) kan je
+  niet verwijderen: zet `_oud` achter hun naam.
 
 ## Kwaliteitscontrole
 
