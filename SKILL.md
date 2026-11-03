@@ -224,6 +224,34 @@ en geef het `.docx`-bestand aan de gebruiker (SendUserFile of gelijkaardig).
   opmaakwijzigingen op in `generate.js` en tekstwijzigingen in de liedteksten in
   Drive, zodat het volgende boekje ze vanzelf heeft.
 
+### Stap 7 — Repertoire bijwerken (ALTIJD, na elk boekje)
+
+Na elk nieuw of herwerkt boekje houd je **"Alle liedjes van ZZZ.xlsx"** en
+**APARTE LIEDJESTEKSTEN** bij (Geertrui, 03/11/2026). Meld daarna altijd welke
+liedjes je toevoegde, ook als het er geen zijn.
+
+- **APARTE LIEDJESTEKSTEN**: elk liedje van het boekje moet er een eigen document
+  hebben, met als naam exact de liedjesnaam (`Titel - ARTIEST`; documenten op
+  `_oud` tellen niet mee). Ontbreekt er een, maak het dan aan met de tekst zoals die
+  in het boekje staat (HTML-import, zie hierboven; vet = refrein, ook cursief
+  overnemen). Wijkt alleen de spelling af (bv. "ANN CHRISTIE" tegenover "ANN
+  CHRISTY"), maak dan geen nieuw document maar meld het.
+- **Alle liedjes van ZZZ.xlsx** (`REPERTOIRE ZZZ`, tab "Repertoire"): één lijst,
+  Titel in kolom F en Artiest in G, gesorteerd op titel. Kolommen A–E zijn
+  Geertruis eigen event-kolommen met x'en: blijf eraf. Controleer elk liedje los
+  (andere spelling of apostrof telt als aanwezig, bv. "Hallelujah",
+  "Knockin' on Heaven's Door", "Nothing Compares 2 U"). Voeg ontbrekende liedjes toe
+  als nieuwe rij op de alfabetische plaats volgens de titel, met de titel in
+  gewone schrijfwijze en de artiest niet in drukletters. Mash-ups krijgen titel
+  `Mashup: Titel A / Titel B` en artiest `A / B`.
+- Werk de Excel op XML-niveau bij (sharedStrings + sheet1: rijen hernummeren,
+  lege rijen achteraan laten vallen zodat het bereik gelijk blijft), zodat de
+  andere tabbladen en de opmaak blijven. Haal het bestand vlak ervoor op via de
+  Mac en schrijf het terug met `expectedMtimeMs`. Heeft Geertrui het bestand open
+  in Google Sheets, dan kan ze je wijzigingen overschrijven: vraag haar het te
+  sluiten, en controleer bij een volgende keer of eerder toegevoegde liedjes er
+  nog staan. Hulpscript: `scripts/excel-rijen-invoegen.py`.
+
 ## Kwaliteitscontrole
 
 - De cover toont de volledige liedjeslijst.
