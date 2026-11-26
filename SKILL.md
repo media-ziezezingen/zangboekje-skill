@@ -128,6 +128,12 @@ Schrijf (Write-tool) een JSON-bestand, bv. naar
     `Mash-up: Kleine Cafe / Twee ogen zo blauw / Champs-elysées`,
     `Mash-up: What a wonderful world / Thank you for the music - LOUIS ARMSTRONG / ABBA`,
     `Mash-up: Leef / De Meeste dromen zijn bedrog / Bella Ciao`.
+  - **Bestandsnamen in Drive bevatten nooit "/"** (Geertrui, 26/11/2026): Drive op
+    de Mac kan geen "/" in een bestandsnaam zetten. Gebruik in de bestandsnaam
+    " + " als scheider, bv. `Mash-up: Kleine Cafe + Twee ogen zo blauw + Champs-elysées.docx`,
+    `Whole Lotta Rosie Lyrics - AC-DC.docx`. In de payload (`naam`) en in het boekje
+    zet je bij mash-ups " + " terug om naar " / " (`Mash-up: A / B`); in de Excel
+    blijft de schrijfwijze met " / ".
   - **In het boekje (docx én pdf) staan bij mash-ups GEEN artiestnamen**, in de
     inhoudstafel én in de kop boven het liedje: enkel `Mashup: Titel A / Titel B`
     (Geertrui, 29/10/2026). `generate.js` knipt alles na ` - ` zelf weg als de naam
