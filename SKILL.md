@@ -81,11 +81,24 @@ zomaar over te slaan.
 
 ### Stap 3 — Tekst ophalen (parallel, één beurt)
 
-Haal de volledige inhoud van elk gevonden document op (het lees-tool, vaak
-`read_file_content` genoemd), voor alle gevonden liedjes in dezelfde
-berichtbeurt. De inhoud komt terug als platte tekst waarin een origineel vet
-gedrukte regel als `**zo**` genoteerd staat — laat die notatie exact zo staan,
-verander er niets aan (het generatiescript herkent dat zelf).
+**Liedjes als .docx** (de standaard sinds 26/11/2026): lees ze lokaal uit de
+door Drive voor desktop gesynchroniseerde map `APARTE LIEDJESTEKSTEN` op de Mac
+en bouw de payload met het script, zodat de liedtekst nooit door Claude
+overgetypt wordt:
+
+```bash
+python3 scripts/docx-naar-payload.py tmp/payload.json "<subtitel>" JJJJ-MM-DD \
+  "Titel - ARTIEST=<pad>/Titel - ARTIEST.docx" ...
+```
+
+Een bestand dat "cloud-only" is, haal je eerst binnen (bv. device_stage_files).
+Druk liedteksten nooit af in de uitvoer; controleer met tellingen.
+
+**Liedjes die nog een Google Doc zijn**: Claude kan die tekst niet overnemen
+in een boekje (auteursrecht: Claude schrijft geen volledige songteksten uit).
+Vraag Geertrui die docs als zip te downloaden (Drive: selecteren → Downloaden);
+zet de .docx'en uit de zip in `APARTE LIEDJESTEKSTEN` en verwijder daarna de oude
+Google Docs (zie hieronder). Gebruik daarna het script hierboven.
 
 ### Stap 4 — Payload schrijven
 
@@ -219,10 +232,14 @@ en geef het `.docx`-bestand aan de gebruiker (SendUserFile of gelijkaardig).
   naar `_oud` met hetzelfde `_temp_vN`-nummer als de vorige .docx.
 - **Liedteksten** gaan in `APARTE LIEDJESTEKSTEN`. Wordt een liedtekst vervangen,
   hernoem de oude dan met suffix `_oud` (niet verwijderen) en maak een nieuw
-  document met dezelfde titel. Maak een nieuw liedjesdocument via HTML-import:
-  titel als `<h3><b>…</b></h3>`, elke regel een eigen `<p>`, vette regels in
-  `<b>`, en tussen strofen `<p>&nbsp;</p>` (een lege `<p></p>` valt weg bij de
-  import).
+  document met dezelfde titel. **Nieuwe liedjesdocumenten zijn
+  nooit Google Docs, altijd .docx** (Geertrui, 26/11/2026): Claude kan uit een
+  Google Doc geen tekst overnemen. Maak het .docx-bestand lokaal, rechtstreeks in
+  de gesynchroniseerde map `APARTE LIEDJESTEKSTEN` op de Mac, **niet via de
+  Drive-connector** (geen `create_file`, geen HTML-import). Opmaak: titelregel
+  "Titel - ARTIEST" vet + onderlijnd, Calibri 14; vette regels = refrein. Neem
+  de tekst over uit een bestaand bestand (bv. het boekje-.docx) met een script,
+  nooit door hem zelf uit te typen.
 - Handmatige aanpassingen die Geertrui in een boekje maakt: lees ze terug, neem
   opmaakwijzigingen op in `generate.js` en tekstwijzigingen in de liedteksten in
   Drive, zodat het volgende boekje ze vanzelf heeft.
@@ -236,7 +253,7 @@ liedjes je toevoegde, ook als het er geen zijn.
 - **APARTE LIEDJESTEKSTEN**: elk liedje van het boekje moet er een eigen document
   hebben, met als naam exact de liedjesnaam (`Titel - ARTIEST`; documenten op
   `_oud` tellen niet mee). Ontbreekt er een, maak het dan aan met de tekst zoals die
-  in het boekje staat (HTML-import, zie hierboven; vet = refrein, ook cursief
+  in het boekje staat (als .docx, zie hierboven; vet = refrein, ook cursief
   overnemen). Wijkt alleen de spelling af (bv. "ANN CHRISTIE" tegenover "ANN
   CHRISTY"), maak dan geen nieuw document maar meld het.
 - **Alle liedjes van ZZZ.xlsx** (`REPERTOIRE ZZZ`, tab "Repertoire"): één lijst,
