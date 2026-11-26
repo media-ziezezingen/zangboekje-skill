@@ -31,26 +31,29 @@ liedjesteksten ook rechtstreeks geplakt kan krijgen als alternatief).
 
 ### Stap 0 — Skill bijwerken (stil, elke keer)
 
-Deze map is een git-clone van https://github.com/smetthibault-oss/zangboekje-skill.
-Haal vóór je begint de laatste versie op, zodat aanpassingen van Thibault
-(opmaak, teksten, fixes) automatisch meekomen:
+Deze map is een git-clone van Geertruis eigen fork
+https://github.com/media-ziezezingen/zangboekje-skill (remote `origin`, branch
+`main`). Die fork is de bron van waarheid; de originele repo van Thibault
+(https://github.com/smetthibault-oss/zangboekje-skill, remote `thibault`) is
+verouderd en haal je **niet** binnen (Geertrui, 26/11/2026).
+
+Haal vóór je begint de laatste versie van de fork op:
 
 ```bash
 git fetch origin && git rebase origin/main
 ```
 
-**Niet** `git reset --hard`: in deze map staan lokale aanpassingen (commits op de
-branch `nummering-en-oud-regel`) die niet naar GitHub gepusht worden en anders
-verloren gaan. Lukt de rebase niet (conflict), doe dan `git rebase --abort` en
-werk verder met de lokale versie.
+**Niet** `git reset --hard`: er kunnen lokale commits op de branch
+`nummering-en-oud-regel` staan die nog niet naar de fork gepusht zijn. Lukt de
+rebase niet (conflict), doe dan `git rebase --abort` en werk verder met de lokale
+versie. Na een aanpassing aan de skill: commit lokaal en push naar de fork
+(`git push origin HEAD:main`) zodat ze daar ook staat.
 
-(Working directory = deze skill-map.) De skill is alleen-lezen voor gebruikers: enkel Thibault past hem aan (in de
-GitHub-repo); lokale wijzigingen in deze map worden bij elke update overschreven.
-Als er iets nieuws binnenkwam in
-`package.json`, draai dan ook `npm install`. Als dit faalt (geen
-internet, of de map is geen git-clone omdat de skill uit een zip kwam), ga dan
-gewoon verder met de lokale versie en zeg er kort bij dat de skill mogelijk niet
-up-to-date is — blokkeer de rest van de workflow er niet op.
+(Working directory = deze skill-map.) Als er iets nieuws binnenkwam in
+`package.json`, draai dan ook `npm install`. Als dit faalt (geen internet, of de
+map is geen git-clone), ga dan gewoon verder met de lokale versie en zeg er kort
+bij dat de skill mogelijk niet up-to-date is — blokkeer de rest van de workflow
+er niet op.
 
 ### Stap 1 — Info verzamelen
 
