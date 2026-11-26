@@ -277,6 +277,10 @@ liedjes je toevoegde, ook als het er geen zijn.
   uitgelijnd op de liedjeslijst (onder de "1" van "15."). De laatste "Wie zijn we?"-pagina heeft geen
   voettekst; daar staan "Boek ons" / "Zing mee" links uitgelijnd, met één lege
   regel erboven.
+- **Printmarges**: de voettekst (QR + "@ZIEZEZINGEN") moet minstens ~12 mm van de
+  onderrand blijven, anders knippen printers hem af. `generate.js` gebruikt daarom
+  `footer: 600` (twips). Controleer na het genereren in de PDF dat de inkt op elke
+  pagina minstens 10 mm van elke rand blijft (Geertrui, 24/11/2026).
 - **Lettergrootte is altijd 14 pt** (standaard sinds 29/10/2026, op vraag van
   Geertrui): de letter wordt NIET meer verkleind. Past een liedje niet op één
   pagina, dan loopt het over 2 pagina's. `generate.js` kiest het pagina-einde zelf

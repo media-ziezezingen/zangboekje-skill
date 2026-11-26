@@ -322,7 +322,7 @@ async function genereerZangboekje({ locatie, datum, songs }) {
   const pageProps = {
     page: {
       size: { width: 11906, height: 16838 },
-      margin: { top: 1417, right: 1134, bottom: 1134, left: 1842, footer: 200 },
+      margin: { top: 1417, right: 1134, bottom: 1134, left: 1842, footer: 600 },
       pageNumbers: { start: 0 },
     },
   };
@@ -330,7 +330,7 @@ async function genereerZangboekje({ locatie, datum, songs }) {
     type: SectionType.NEXT_PAGE,
     page: {
       size: { width: 11906, height: 16838 },
-      margin: { top: 1417, right: 1134, bottom: 1134, left: 1842, footer: 200 },
+      margin: { top: 1417, right: 1134, bottom: 1134, left: 1842, footer: 600 },
     },
   };
 
