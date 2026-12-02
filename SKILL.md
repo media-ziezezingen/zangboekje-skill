@@ -308,6 +308,16 @@ De zangeres typt nieuwe liedteksten liever in één document (Geertrui,
    en daaronder `(tekst volgt)`. Maak het met Drive `create_file` (HTML-upload,
    `parentId` = map-id). Bovenaan mag een korte grijze uitleg; alles vóór de
    eerste titelregel wordt bij het splitsen genegeerd.
+   **Vormgeving = het zangboekje** (Geertrui, 02/12/2026), zowel in het
+   verzameldocument als in de losse .docx: tekst Calibri 14, enkele
+   regelafstand (100 %), 0 pt ruimte voor en na elke regel; titelregel Calibri
+   14 vet + onderlijnd met 6 pt ruimte erna; elk liedje op een nieuwe pagina
+   (pageBreakBefore op de titel); geen achtergrond- of tekstkleur en geen links
+   (die komen mee met geplakte webtekst, ruim ze op). Pas dat in de Google Doc
+   toe met `updateParagraphStyle`/`updateTextStyle` op indexbereiken uit
+   `read_doc` (die wordt als bestand bewaard: reken de bereiken uit met een
+   script en stuur alleen indexen, nooit liedtekst). Strofen scheid je met één
+   lege regel, nooit twee.
 2. **Zoekopdrachten openen** (als Geertrui dat vraagt): per liedje een
    Google-zoekopdracht `<titel> <artiest> lyrics` in een apart tabblad van de
    ingebouwde browser, zodat zij de tekst kan kopiëren.
@@ -329,7 +339,8 @@ De zangeres typt nieuwe liedteksten liever in één document (Geertrui,
    ```
 
    Het script maakt per titelregel `Titel - ARTIEST.docx` met de opmaak uit het
-   document (tabs, vet, cursief), haalt `[labels]` en pagina-einden weg, zet het
+   document (tabs, vet, cursief) in de vormgeving van het zangboekje (zie
+   hierboven; kleuren en links gaan weg), haalt `[labels]` en pagina-einden weg, zet het
    blok onder het eerste refreinlabel (Chorus/Refrein/Refrain) in het vet en kort
    een later identiek refrein in tot **REFREIN**. Liedjes zonder tekst worden
    overgeslagen; een bestaand bestand ook, tenzij `--vervang` (oude wordt

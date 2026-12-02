@@ -14,6 +14,8 @@ Gebruik:
   (vet). Andere herhaalde stukken blijven gewone tekst.
 - Zonder labels geldt de strofe (min. 2 regels) die het vaakst letterlijk
   terugkomt als refrein. Zachte regeleinden (geplakte tekst) worden losse regels.
+- Vormgeving zoals het zangboekje: Calibri 14, enkele regelafstand, geen ruimte
+  voor/na de regels, titel 6 pt ruimte erna.
 - Pagina-einden vallen weg; lege regels aan begin/einde ook; nooit 2 lege na elkaar.
 - Liedjes zonder tekst (leeg of "(tekst volgt)") worden overgeslagen.
 - Bestaat het doelbestand al: overslaan, tenzij --vervang (dan wordt het oude
@@ -70,6 +72,33 @@ def split_br(p):
             if part.strip():
                 lines[-1].append(ropen + rpr + part + '</w:r>')
     return [open_ + ppr + ''.join(l) + '</w:p>' for l in lines]
+
+def huisstijl(p, after=0):
+    """Zelfde vormgeving als het zangboekje: enkele regelafstand, geen ruimte
+    voor/na (titel: 6 pt na), Calibri 14 (sz 28)."""
+    sp = '<w:spacing w:before="0" w:after="%d" w:line="240" w:lineRule="auto"/>' % after
+    m = re.match(r'(<w:p(?:\s[^>]*)?>)(\s*<w:pPr>.*?</w:pPr>)?(.*)$', p, re.S)
+    if p == '<w:p/>' or not m:
+        return '<w:p><w:pPr>%s</w:pPr></w:p>' % sp
+    open_, ppr, rest = m.group(1), m.group(2), m.group(3)
+    if ppr:
+        ppr = re.sub(r'<w:spacing[^>]*/>', '', ppr)
+        ppr = ppr.replace('<w:pPr>', '<w:pPr>' + sp, 1)
+    else:
+        ppr = '<w:pPr>%s</w:pPr>' % sp
+    def run(r):
+        r = re.sub(r'<w:sz(?:Cs)?\s[^>]*/>', '', r)
+        r = re.sub(r'<w:rFonts[^>]*/>', '', r)
+        f = '<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/>'
+        if '<w:rPr>' in r:
+            return r.replace('<w:rPr>', '<w:rPr>' + f, 1).replace('</w:rPr>', '<w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr>', 1)
+        return re.sub(r'(<w:r(?:\s[^>]*)?>)', r'\1<w:rPr>%s<w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr>' % f, r, count=1)
+    rest = re.sub(r'<w:r[ >].*?</w:r>', lambda mm: run(mm.group(0)), rest, flags=re.S)
+    out = re.sub(r'(<w:sz(?:Cs)? w:val=")\d+"', r'\g<1>28"', open_ + ppr + rest)
+    # geplakte webopmaak weg: achtergrondkleur, tekstkleur, links
+    out = re.sub(r'<w:shd\s[^>]*/>|<w:color\s[^>]*/>|<w:highlight\s[^>]*/>|<w:rStyle\s[^>]*/>', '', out)
+    out = re.sub(r'<w:hyperlink[^>]*>|</w:hyperlink>', '', out)
+    return out
 
 def clean_breaks(p):
     p = re.sub(r'<w:pageBreakBefore(?:\s+w:val="[^"]*")?\s*/>', '', p)
@@ -250,7 +279,7 @@ def main():
             while os.path.exists(oud):
                 oud = os.path.join(doel, f'{naam}_oud{n}.docx'); n += 1
             os.rename(pad, oud)
-        doc = head + '<w:body>' + title + ''.join(sp) + sectpr + '</w:body>' + tail
+        doc = head + '<w:body>' + huisstijl(title, 120) + ''.join(huisstijl(p) for p in sp) + sectpr + '</w:body>' + tail
         tmp = pad + '.tmp'
         with zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED) as out:
             for naam_in_zip in z.namelist():
