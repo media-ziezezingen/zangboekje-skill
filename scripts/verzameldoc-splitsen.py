@@ -12,6 +12,8 @@ Gebruik:
   verwijderd. Het blok onder het eerste soort refreinlabel (Chorus/Refrein/Refrain)
   wordt vet; een later blok met exact dezelfde tekst wordt ingekort tot "REFREIN"
   (vet). Andere herhaalde stukken blijven gewone tekst.
+- Zonder labels geldt de strofe (min. 2 regels) die het vaakst letterlijk
+  terugkomt als refrein. Zachte regeleinden (geplakte tekst) worden losse regels.
 - Pagina-einden vallen weg; lege regels aan begin/einde ook; nooit 2 lege na elkaar.
 - Liedjes zonder tekst (leeg of "(tekst volgt)") worden overgeslagen.
 - Bestaat het doelbestand al: overslaan, tenzij --vervang (dan wordt het oude
@@ -48,6 +50,27 @@ def is_title(p):
             return False
     return True
 
+def split_br(p):
+    """Splits een alinea met zachte regeleinden (Shift+Enter of geplakte tekst) in losse alinea's."""
+    p = re.sub(r'<w:br\s+w:type="page"\s*/>', '', p)
+    if not re.search(r'<w:br(?:\s[^>]*)?/>', p):
+        return [p]
+    m = re.match(r'(<w:p(?:\s[^>]*)?>)(\s*<w:pPr>.*?</w:pPr>)?(.*)</w:p>$', p, re.S)
+    open_, ppr, inner = m.group(1), m.group(2) or '', m.group(3)
+    lines = [[]]
+    for r in re.findall(r'<w:r[ >].*?</w:r>|<w:r/>', inner, re.S):
+        rm = re.match(r'(<w:r(?:\s[^>]*)?>)(\s*<w:rPr>.*?</w:rPr>)?(.*)</w:r>$', r, re.S)
+        if not rm:
+            continue
+        ropen, rpr, rin = rm.group(1), rm.group(2) or '', rm.group(3)
+        parts = re.split(r'<w:br(?:\s[^>]*)?/>', rin)
+        for i, part in enumerate(parts):
+            if i:
+                lines.append([])
+            if part.strip():
+                lines[-1].append(ropen + rpr + part + '</w:r>')
+    return [open_ + ppr + ''.join(l) + '</w:p>' for l in lines]
+
 def clean_breaks(p):
     p = re.sub(r'<w:pageBreakBefore(?:\s+w:val="[^"]*")?\s*/>', '', p)
     p = re.sub(r'<w:br\s+w:type="page"\s*/>', '', p)
@@ -60,7 +83,7 @@ def make_bold(p):
                 r = re.sub(r'<w:b(?:\s+w:val="[^"]*")?\s*/>', '', r)
                 r = r.replace('<w:rPr>', '<w:rPr><w:b/><w:bCs/>', 1)
             return r
-        return re.sub(r'(<w:r(?:\s[^>]*)?>)', r'\1<w:rPr><w:b/><w:bCs/></w:rPr>', r, 1)
+        return re.sub(r'(<w:r(?:\s[^>]*)?>)', r'\1<w:rPr><w:b/><w:bCs/></w:rPr>', r, count=1)
     return re.sub(r'<w:r[ >].*?</w:r>', lambda m: fix(m.group(0)), p, flags=re.S)
 
 def refrein_par(template):
@@ -82,11 +105,50 @@ def label_kind(p):
             return k
     return 'ander'
 
+def strofen(pars):
+    blocks, cur = [], []
+    for p in pars:
+        if ptext(p).strip():
+            cur.append(p)
+        elif cur:
+            blocks.append(cur); cur = []
+    if cur:
+        blocks.append(cur)
+    return blocks
+
+def zonder_labels(pars):
+    """Geen labels: het refrein is de strofe (min. 2 regels) die het vaakst
+    letterlijk terugkomt. Eerste keer vet, latere keren REFREIN."""
+    stats = {'labels': 0, 'vet': 0, 'ingekort': 0, 'refrein_geraden': 0}
+    blocks = strofen(pars)
+    keys = ['\n'.join(ptext(p).strip() for p in b) for b in blocks]
+    tel = {}
+    for b, k in zip(blocks, keys):
+        if len(b) >= 2:
+            tel[k] = tel.get(k, 0) + 1
+    herhaald = [k for k, n in tel.items() if n >= 2]
+    if not herhaald:
+        return pars, stats
+    ref = max(herhaald, key=lambda k: (tel[k], len(k)))
+    stats['refrein_geraden'] = 1
+    out, gezien = [], False
+    for b, k in zip(blocks, keys):
+        if out:
+            out.append(re.sub(r'<w:r[ >].*?</w:r>', '', b[0], flags=re.S))
+        if k == ref:
+            if gezien:
+                out.append(refrein_par(b[0])); stats['ingekort'] += 1
+            else:
+                out.extend(make_bold(p) for p in b); stats['vet'] += len(b); gezien = True
+        else:
+            out.extend(b)
+    return out, stats
+
 def process_song(pars):
     """pars: lijst paragraaf-XML (zonder titel). Geeft (nieuwe lijst, stats)."""
     pars = [clean_breaks(p) for p in pars]
     if not any(label_kind(p) for p in pars):
-        return pars, {'labels': 0, 'vet': 0, 'ingekort': 0}
+        return zonder_labels(pars)
     # blokken: (kind, [paragrafen]) ; lege paragrafen sluiten een blok af
     blocks, cur, kind = [], [], None
     refkind = None
@@ -148,7 +210,7 @@ def main():
     sect = re.search(r'<w:sectPr[ >].*?</w:sectPr>\s*$', body, re.S)
     sectpr = sect.group(0) if sect else ''
     if sect: body = body[:sect.start()]
-    pars = re.findall(r'<w:p[ >].*?</w:p>|<w:p/>', body, re.S)
+    pars = [q for p in re.findall(r'<w:p[ >].*?</w:p>|<w:p/>', body, re.S) for q in split_br(p)]
     songs, cur = [], None
     for p in pars:
         if is_title(p):
@@ -172,7 +234,9 @@ def main():
                 print(f'{naam[:50]:50} OVERGESLAGEN (bestaat al; --vervang om te vervangen)'); continue
             actie = 'vervangen (oude -> _oud)'
         print(f'{naam[:50]:50} regels={len(tekst):3} labels_weg={st["labels"]:2} '
-              f'vet={st["vet"]:2} REFREIN={st["ingekort"]} {actie}')
+              f'vet={st["vet"]:2} REFREIN={st["ingekort"]}'
+              f'{" (refrein geraden)" if st.get("refrein_geraden") else ""}'
+              f'{" (GEEN refrein gevonden)" if not st["vet"] else ""} {actie}')
         if proef:
             continue
         if os.path.exists(pad):
@@ -183,9 +247,9 @@ def main():
         doc = head + '<w:body>' + title + ''.join(sp) + sectpr + '</w:body>' + tail
         tmp = pad + '.tmp'
         with zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED) as out:
-            for item in z.infolist():
-                data = doc.encode('utf-8') if item.filename == 'word/document.xml' else z.read(item.filename)
-                out.writestr(item, data)
+            for naam_in_zip in z.namelist():
+                data = doc.encode('utf-8') if naam_in_zip == 'word/document.xml' else z.read(naam_in_zip)
+                out.writestr(naam_in_zip, data)
         os.replace(tmp, pad)
 
 if __name__ == '__main__':

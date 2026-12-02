@@ -334,6 +334,11 @@ De zangeres typt nieuwe liedteksten liever in één document (Geertrui,
    een later identiek refrein in tot **REFREIN**. Liedjes zonder tekst worden
    overgeslagen; een bestaand bestand ook, tenzij `--vervang` (oude wordt
    `_oud`). Het drukt alleen tellingen af.
+   Geplakte tekst met zachte regeleinden wordt in losse regels gesplitst. Zonder
+   labels zoekt het script de strofe die letterlijk terugkomt als refrein; staat
+   er "GEEN refrein gevonden" (vaak: geen lege regels tussen de strofen), vraag
+   dan om lege regels of `[Chorus]`-labels in het document en splits dat liedje
+   pas daarna.
 5. **Nakijken en afronden**: meld per liedje de tellingen, controleer dat de
    bestanden in Drive verschijnen, en doe dan Stap 7 (Excel "Alle liedjes van
    ZZZ.xlsx") voor de nieuwe liedjes. Het verzameldocument zelf blijft staan
