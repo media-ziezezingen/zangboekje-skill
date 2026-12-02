@@ -6,13 +6,17 @@ Gebruik:
 
 - <naam>: de liedjesnaam zoals in het boekje ("Titel - ARTIEST").
 - <pad.docx>: het .docx-bestand (bv. in APARTE LIEDJESTEKSTEN in de Drive-map op de Mac).
-Vette tekst wordt **vet**, de titelregel bovenaan valt weg. Het script drukt
+Vette tekst wordt **vet**, cursief *cursief*, een tab blijft een tab, de titelregel bovenaan valt weg. Het script drukt
 alleen tellingen af, nooit de liedtekst zelf.
 """
 import sys, re, json, zipfile, html
 
 def isbold(rpr):
     m = re.search(r'<w:b(?:\s+w:val="([^"]*)")?\s*/>', rpr or '')
+    return bool(m) and (m.group(1) in (None, '1', 'true', 'on'))
+
+def isflag(rpr, tag):
+    m = re.search(r'<w:' + tag + r'(?:\s+w:val="([^"]*)")?\s*/>', rpr or '')
     return bool(m) and (m.group(1) in (None, '1', 'true', 'on'))
 
 def conv(path):
@@ -23,16 +27,16 @@ def conv(path):
         segs = [[]]
         for r in re.findall(r'<w:r[ >].*?</w:r>', p, re.S):
             m = re.search(r'<w:rPr>.*?</w:rPr>', r, re.S)
-            b = isbold(m.group(0) if m else '')
+            b = (isbold(m.group(0) if m else ''), isflag(m.group(0) if m else '', 'i'))  # (vet, cursief)
             for tok in re.findall(r'<w:t[^>]*>[^<]*</w:t>|<w:t/>|<w:tab/>|<w:br[^>]*/>', r):
                 if tok.startswith('<w:br'):
                     segs.append([])
                 elif tok == '<w:tab/>':
-                    segs[-1].append(('    ', b))
+                    segs[-1].append(('\t', b))  # tab blijft tab: kolommen (bv. backing vocals) uitlijnen
                 elif tok != '<w:t/>':
                     segs[-1].append((html.unescape(re.sub(r'<[^>]+>', '', tok)), b))
         for s in segs:
-            if not ''.join(t for t, _ in s).strip():
+            if not ''.join(t for t, _ in s).strip(' \t'):
                 lines.append('')
                 continue
             groups, cur, cb = [], '', None
@@ -46,9 +50,10 @@ def conv(path):
             groups.append((cur, cb))
             out = ''
             for t, b in groups:
-                if b and t.strip():
+                mk = ('**' if b and b[0] else '') + ('*' if b and b[1] else '')
+                if mk and t.strip():
                     lead = t[:len(t) - len(t.lstrip())]; trail = t[len(t.rstrip()):]
-                    out += lead + '**' + t.strip() + '**' + trail
+                    out += lead + mk + t.strip() + mk + trail
                 else:
                     out += t
             lines.append(out.rstrip())

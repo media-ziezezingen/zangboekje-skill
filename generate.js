@@ -11,7 +11,7 @@ const path = require('path');
 const { normalizeRefrein, stripLeadingTitleLine, getLineStyle, lyricsToLines } = require('./lib/songFormatting');
 
 const {
-  Document, Packer, Paragraph, TextRun, UnderlineType,
+  Document, Packer, Paragraph, TextRun, UnderlineType, Tab, TabStopType,
   ImageRun, Table, TableRow, TableCell, WidthType, BorderStyle, AlignmentType, Footer, PageNumber,
   CharacterSet, TextWrappingType, TextWrappingSide, SectionType,
   HorizontalPositionRelativeFrom, HorizontalPositionAlign, VerticalPositionRelativeFrom,
@@ -27,8 +27,9 @@ const antonBuffer    = fs.readFileSync(path.join(ASSETS, 'Anton-Regular.ttf'));
 
 // ─── Hulpfuncties voor opmaak (identiek aan de webapp) ────────────────────────
 
-function line(runs, keepNext = false, pageBreakBefore = false) {
+function line(runs, keepNext = false, pageBreakBefore = false, tabStop = null) {
   return new Paragraph({
+    ...(tabStop ? { tabStops: [{ type: TabStopType.LEFT, position: tabStop }] } : {}),
     spacing: { before: 0, after: 0, line: 240, lineRule: 'auto' },
     ...(keepNext ? { keepNext: true } : {}),
     ...(pageBreakBefore ? { pageBreakBefore: true } : {}),
@@ -214,8 +215,59 @@ function songFooter() {
   });
 }
 
+// Tweede kolom (backing vocals, echo's) staat in de liedtekst na één of meer
+// tabs (Geertrui, 02/12/2026). De bron is opgemaakt in een andere letter en
+// breedte, dus het aantal tabs per regel klopt hier niet meer. Daarom wordt elke
+// reeks tabs één tab, en springen alle regels van het liedje naar dezelfde
+// tabstop: net rechts van het langste linkerdeel, zodat de kolom recht staat.
+const TEKSTBREEDTE = 11906 - 1842 - 1134;               // twips tussen de marges
+function tekstBreedte(text, sz, isBold) {                // ruwe schatting in twips
+  return Math.ceil(text.length * sz * (isBold ? 5.6 : 5.3));
+}
+function kolomTabstop(lines) {
+  let links = 0, rechts = 0, bron = 0;
+  for (const l of lines) {
+    if (!l.text.includes('\t')) continue;
+    // Waar de kolom in de bron ongeveer stond (Google Docs: tabstops om de 720
+    // twips, letter ~11 pt), herschaald naar onze lettergrootte. Zo blijft een
+    // ruimere tussenruimte (bv. "Help!      I need somebody") ook hier ruim.
+    const m = l.text.match(/^([^\t]*)(\t+)/);
+    if (m) bron = Math.max(bron, (Math.floor(m[1].length * 22 * 5.3 / 720) + m[2].length) * 720 * SZ / 22);
+    const [a, ...rest] = l.text.replace(/\t+/g, '\t').split('\t');
+    const vet = (l.runs || []).some(r => r.bold) || getLineStyle(l.para).isBold;
+    links = Math.max(links, tekstBreedte(a.trimEnd(), SZ, vet));
+    rechts = Math.max(rechts, tekstBreedte(rest.join(' ').trim(), SZ, vet));
+  }
+  if (!links) return null;
+  let pos = Math.ceil(Math.max(links + 360, bron) / 180) * 180;
+  if (pos + rechts > TEKSTBREEDTE) pos = Math.max(links + 180, TEKSTBREEDTE - rechts);
+  return pos;
+}
+// Runs voor één regel: opmaak per stukje (deels vette regels), tabs en zachte
+// regeleinden (\v) blijven behouden.
+function regelRuns(l, lineBold, lineItalic) {
+  const stukken = (l.runs && l.runs.length) ? l.runs : [{ text: l.text, bold: lineBold, italic: lineItalic }];
+  const out = [];
+  let eersteSeg = true;
+  stukken.forEach(st => {
+    st.text.split('\v').forEach((seg, si) => {
+      const delen = seg.replace(/\t+/g, '\t').split('\t');
+      delen.forEach((deel, di) => {
+        const children = [];
+        if (di > 0) children.push(new Tab());
+        if (deel) children.push(deel);
+        if (!children.length && !(si > 0)) return;
+        out.push(new TextRun({ children, font: 'Calibri', size: SZ, bold: !!st.bold, italics: !!st.italic,
+          ...(si > 0 && di === 0 ? { break: 1 } : {}) }));
+      });
+    });
+  });
+  return out;
+}
+
 function docLinesToParagraphs(lines, { strofenBijeen = false, nieuwePaginaBij = null, breukIndex = -1 } = {}) {
   const paragraphs = [];
+  const tabStop = kolomTabstop(lines);
   // nieuwePaginaBij: tekst van de regel waarmee de 2e pagina moet beginnen
   // (de eerste regel die deze tekst bevat krijgt een pagina-einde ervoor).
   const plain = (x) => x.replace(/\*/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -249,10 +301,16 @@ function docLinesToParagraphs(lines, { strofenBijeen = false, nieuwePaginaBij = 
     if (style === 'HEADING_1' || style === 'HEADING_2') {
       paragraphs.push(songHeading(text.replace(/\v/g, ' ')));
     } else {
-      const styleFn = isBold && isItalic ? boldItalic : isBold ? bold : isItalic ? italic : t;
-      const segments = text.split('\v');
-      const runs = segments.map((seg, i) => styleFn(seg, i > 0 ? 1 : undefined));
-      paragraphs.push(line(runs, keep, br));
+      const lines_ = lines[k];
+      const gemengd = lines_.runs && new Set(lines_.runs.map(r => `${r.bold}${r.italic}`)).size > 1;
+      if (gemengd || text.includes('\t')) {
+        paragraphs.push(line(regelRuns(lines_, isBold, isItalic), keep, br, text.includes('\t') ? tabStop : null));
+      } else {
+        const styleFn = isBold && isItalic ? boldItalic : isBold ? bold : isItalic ? italic : t;
+        const segments = text.split('\v');
+        const runs = segments.map((seg, i) => styleFn(seg, i > 0 ? 1 : undefined));
+        paragraphs.push(line(runs, keep, br));
+      }
     }
   }
   return paragraphs;

@@ -91,6 +91,15 @@ python3 scripts/docx-naar-payload.py tmp/payload.json "<subtitel>" JJJJ-MM-DD \
   "Titel - ARTIEST=<pad>/Titel - ARTIEST.docx" ...
 ```
 
+Het script neemt de opmaak per stukje over: **vet**, *cursief* (ook als maar
+een deel van de regel vet of cursief is, bv. losse vette woorden of
+"... nobody! - **Making all ...**") en tabs. Een tab blijft een tab (geen
+spaties), zodat een tweede kolom (backing vocals, echo's, bv. "Ahh, la, la, la"
+naast het refrein) in het boekje recht onder elkaar staat. `generate.js` maakt
+van elke reeks tabs één tab naar één gemeenschappelijke tabstop per liedje, ruim
+rechts van het langste linkerdeel en ongeveer op de plaats waar de kolom in de
+bron stond (Geertrui, 02/12/2026). Lijn kolommen dus nooit uit met spaties.
+
 Een bestand dat "cloud-only" is, haal je eerst binnen (bv. device_stage_files).
 Druk liedteksten nooit af in de uitvoer; controleer met tellingen.
 
@@ -328,6 +337,11 @@ liedjes je toevoegde, ook als het er geen zijn.
   pagina past. Bij meer dan 16 liedjes wordt de liedjeslijst op de
   cover kleiner zodat ze op de eerste pagina past. Controleer na het genereren dat
   het aantal pagina's = aantal liedjes + 2 + het aantal liedjes over 2 pagina's is.
+- **Uitlijning en opmaak = de aparte liedtekst** (Geertrui, 02/12/2026): vergelijk
+  na het genereren per liedje de woorden en hun opmaak (vet/cursief) in het
+  boekje-.docx met het bronbestand in APARTE LIEDJESTEKSTEN (het enige verschil
+  mag de `>>` bij een pagina-einde zijn), en bekijk de pagina's met een tweede
+  kolom in de PDF: die kolom moet recht staan.
 - De eerste liedregel staat er altijd, ook als ze op de titel lijkt
   ("Meisjes!", "Kom van dat dak af"). Enkel een echte titelregel (kop, of
   "13. Titel - ARTIEST") wordt weggelaten.
