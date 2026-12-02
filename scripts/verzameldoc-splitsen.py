@@ -148,6 +148,12 @@ def process_song(pars):
     """pars: lijst paragraaf-XML (zonder titel). Geeft (nieuwe lijst, stats)."""
     pars = [clean_breaks(p) for p in pars]
     if not any(label_kind(p) for p in pars):
+        al_opgemaakt = any(ptext(p).strip() == 'REFREIN' for p in pars) or any(
+            ptext(p).strip() and all(on((re.search(r'<w:rPr>.*?</w:rPr>', r, re.S) or re.match('', '')).group(0), 'b')
+                                     for r in re.findall(r'<w:r[ >].*?</w:r>', p, re.S) if ptext(r).strip())
+            for p in pars)
+        if al_opgemaakt:  # vet/REFREIN staat er al: niets raden, opmaak overnemen
+            return pars, {'labels': 0, 'vet': sum(1 for p in pars if '<w:b' in p and ptext(p).strip()), 'ingekort': 0}
         return zonder_labels(pars)
     # blokken: (kind, [paragrafen]) ; lege paragrafen sluiten een blok af
     blocks, cur, kind = [], [], None
