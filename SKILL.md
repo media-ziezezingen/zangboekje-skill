@@ -248,7 +248,7 @@ en geef het `.docx`-bestand aan de gebruiker (SendUserFile of gelijkaardig).
 - **Liedteksten** gaan in `APARTE LIEDJESTEKSTEN`. Wordt een liedtekst vervangen,
   hernoem de oude dan met suffix `_oud` (niet verwijderen) en maak een nieuw
   document met dezelfde titel. **Nieuwe liedjesdocumenten zijn
-  nooit Google Docs, altijd .docx** (Geertrui, 26/11/2026): Claude kan uit een
+  nooit Google Docs, altijd .docx** (Geertrui, 26/11/2026) (uitzondering: het verzameldocument voor nieuwe liedjes, zie "Nieuwe liedjes in bulk toevoegen"): Claude kan uit een
   Google Doc geen tekst overnemen. Maak het .docx-bestand lokaal, rechtstreeks in
   de gesynchroniseerde map `APARTE LIEDJESTEKSTEN` op de Mac, **niet via de
   Drive-connector** (geen `create_file`, geen HTML-import). Opmaak: titelregel
@@ -296,6 +296,48 @@ liedjes je toevoegde, ook als het er geen zijn.
   spelling in een naam: verbeter ze, of gooi de fout gespelde weg als er al een
   juiste versie is. Bestanden van anderen (Karen, Katia, Rune, Thibault) kan je
   niet verwijderen: zet `_oud` achter hun naam.
+
+## Nieuwe liedjes in bulk toevoegen (verzameldocument)
+
+De zangeres typt nieuwe liedteksten liever in één document (Geertrui,
+02/12/2026). Werkwijze:
+
+1. **Verzameldocument maken** in `APARTE LIEDJESTEKSTEN` (enige uitzondering op
+   "nooit Google Docs"): één Google Doc, bv. `NIEUWE LIEDJES - verzameldocument`,
+   met per liedje een titelregel `Titel - ARTIEST` (vet + onderlijnd, Calibri 14)
+   en daaronder `(tekst volgt)`. Maak het met Drive `create_file` (HTML-upload,
+   `parentId` = map-id). Bovenaan mag een korte grijze uitleg; alles vóór de
+   eerste titelregel wordt bij het splitsen genegeerd.
+2. **Zoekopdrachten openen** (als Geertrui dat vraagt): per liedje een
+   Google-zoekopdracht `<titel> <artiest> lyrics` in een apart tabblad van de
+   ingebouwde browser, zodat zij de tekst kan kopiëren.
+3. **Teksten komen van Geertrui of de zangeres, niet van Claude**: zij plakken ze
+   rechtstreeks in het verzameldocument onder de titelregel. Claude schrijft geen
+   songteksten uit, ook niet als ze in de chat geplakt worden; vraag dan om ze in
+   het document zelf te plakken. Labels zoals `[Chorus]`, `[Verse 1]` mogen
+   blijven staan; het script ruimt ze op.
+4. **Splitsen**: haal het document op als .docx met Drive
+   `download_file_content` (`exportMimeType` =
+   `application/vnd.openxmlformats-officedocument.wordprocessingml.document`; de
+   app bewaart het als bestand, de tekst komt niet in de chat). Zet dat bestand op
+   de Mac (bv. via `/mnt/project-files/` + `device_commit_files` naar `tmp/`) en
+   draai eerst een proef, dan echt:
+
+   ```bash
+   python3 scripts/verzameldoc-splitsen.py tmp/verzameldoc.docx "<pad>/APARTE LIEDJESTEKSTEN" --proef
+   python3 scripts/verzameldoc-splitsen.py tmp/verzameldoc.docx "<pad>/APARTE LIEDJESTEKSTEN"
+   ```
+
+   Het script maakt per titelregel `Titel - ARTIEST.docx` met de opmaak uit het
+   document (tabs, vet, cursief), haalt `[labels]` en pagina-einden weg, zet het
+   blok onder het eerste refreinlabel (Chorus/Refrein/Refrain) in het vet en kort
+   een later identiek refrein in tot **REFREIN**. Liedjes zonder tekst worden
+   overgeslagen; een bestaand bestand ook, tenzij `--vervang` (oude wordt
+   `_oud`). Het drukt alleen tellingen af.
+5. **Nakijken en afronden**: meld per liedje de tellingen, controleer dat de
+   bestanden in Drive verschijnen, en doe dan Stap 7 (Excel "Alle liedjes van
+   ZZZ.xlsx") voor de nieuwe liedjes. Het verzameldocument zelf blijft staan
+   zolang de zangeres er nog in werkt; daarna gaat het naar `_oud` (niet weggooien).
 
 ## Kwaliteitscontrole
 
