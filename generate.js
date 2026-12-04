@@ -263,7 +263,7 @@ function kolomTabstop(lines) {
     // ruimere tussenruimte (bv. "Help!      I need somebody") ook hier ruim.
     const m = l.text.match(/^([^\t]*)(\t+)/);
     if (m) bron = Math.max(bron, (Math.floor(m[1].length * 22 * 5.3 / 720) + m[2].length) * 720 * SZ / 22);
-    const [a, ...rest] = l.text.replace(/\t+/g, '\t').split('\t');
+    const [a, ...rest] = l.text.replace(/[ \t]*\t[ \t]*/g, '\t').split('\t');
     const vet = (l.runs || []).some(r => r.bold) || getLineStyle(l.para).isBold;
     links = Math.max(links, tekstBreedte(a.trimEnd(), SZ, vet));
     rechts = Math.max(rechts, tekstBreedte(rest.join(' ').trim(), SZ, vet));
@@ -281,7 +281,8 @@ function regelRuns(l, lineBold, lineItalic) {
   let eersteSeg = true;
   stukken.forEach(st => {
     st.text.split('\v').forEach((seg, si) => {
-      const delen = seg.replace(/\t+/g, '\t').split('\t');
+      // tabs met spaties ertussen ("\t\t   \t") tellen als één tab (Geertrui, 04/12/2026)
+      const delen = seg.replace(/[ \t]*\t[ \t]*/g, '\t').split('\t');
       delen.forEach((deel, di) => {
         // ⟦…⟧ = fluo-markering (voorbeeld van de hoofdlettercontrole, zie SKILL.md)
         const brokken = deel.split(/(⟦[^⟧]*⟧)/).filter(Boolean);
