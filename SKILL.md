@@ -363,6 +363,11 @@ De zangeres typt nieuwe liedteksten liever in één document (Geertrui,
   `generate.js` zet het QR-blok daarvoor op `offset: 863424` (EMU vanaf de
   paginabovenkant). Controleer in de PDF (300 dpi) dat de bovenste inktrij van de
   titel en van de QR-code gelijk liggen (Geertrui, 04/12/2026).
+- **Subtitel** staat altijd op één regel (te lang voor 25 pt: automatisch kleiner,
+  breedte berekend met `assets/anton-breedtes.json`), en de basislijn valt gelijk
+  met de onderkant van de QR-code. Gebruik geen vaste (exacte) regelhoogte: die
+  knipt de bovenkant van de letters af. De titel staat op enkele regelafstand en
+  `subVoor()` geeft witruimte boven de subtitel afhankelijk van de lettergrootte.
 - Geen liedje heeft een dubbele titelregel (eenmaal als kop, eenmaal als eerste
   tekstregel) — als dat toch gebeurt, wijkt de eerste regel van de brontekst te
   veel af van de opgegeven `naam`; pas dan zo nodig de `naam` aan zodat hij dichter

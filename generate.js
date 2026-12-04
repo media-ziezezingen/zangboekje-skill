@@ -117,11 +117,32 @@ function anton(text, size, opts = {}) {
   return new TextRun({ text, font: 'Anton', size, ...opts });
 }
 
+// Subtitel onder ZIE ZE ZINGEN! staat altijd op één regel, links van het
+// QR-blok: is hij te lang voor 25 pt, dan wordt hij kleiner. De onderkant
+// (basislijn) valt gelijk met de onderkant van de QR-code; dat regelt de
+// titel op enkele regelafstand + witruimte (subVoor) erboven (geen vaste
+// regelhoogte: die knipt de bovenkant van de letters af) (Geertrui, 04/12/2026).
+const ANTON_BREEDTES = JSON.parse(fs.readFileSync(path.join(ASSETS, 'anton-breedtes.json'), 'utf8'));
+const SUB_MAX_HP = 50;          // 25 pt (halve punten)
+const SUB_RUIMTE = Number(process.env.SUB_RUIMTE || 6400); // twips naast het QR-blok
+// witruimte boven de subtitel (twips): kleinere letter = lagere regel = meer witruimte
+const subVoor = (hp) => Math.max(0, Math.round(603 - 11.2 * hp));
+const TITEL_LINE = Number(process.env.TITEL_LINE || 240);
+function antonBreedteTwips(text, halfPts) {
+  const em = [...text].reduce((t, c) => t + (ANTON_BREEDTES.breedtes[c] ?? 1100), 0) / ANTON_BREEDTES.unitsPerEm;
+  return em * (halfPts / 2) * 20;
+}
+function subtitelGrootte(text) {
+  let hp = SUB_MAX_HP;
+  while (hp > 24 && antonBreedteTwips(text, hp) > SUB_RUIMTE) hp -= 1;
+  return hp;
+}
+
 function titleBlock(subtitle, { pageBreakBefore = false } = {}) {
   return [
     new Paragraph({
       pageBreakBefore,
-      spacing: { before: 0, after: 0, line: 276, lineRule: 'auto' },
+      spacing: { before: 0, after: 0, line: TITEL_LINE, lineRule: 'auto' },
       children: [
         anton('ZIE ZE ZINGEN!', 112, { bold: true }),
         new ImageRun({
@@ -138,7 +159,10 @@ function titleBlock(subtitle, { pageBreakBefore = false } = {}) {
         }),
       ],
     }),
-    new Paragraph({ spacing: { before: 0, after: 0, line: 276, lineRule: 'auto' }, children: [anton(subtitle, 50)] }),
+    new Paragraph({
+      spacing: { before: subVoor(subtitelGrootte(subtitle)), after: 0, line: 240, lineRule: 'auto' },
+      children: [anton(subtitle, subtitelGrootte(subtitle))],
+    }),
   ];
 }
 
