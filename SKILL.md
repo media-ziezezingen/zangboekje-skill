@@ -196,10 +196,18 @@ regelnummers met de eerste twee woorden, geen volledige liedtekst.
 - Zegt ze ja: `python3 scripts/hoofdletter-check.py payload.json --fix`, en
   draai daarna de controle opnieuw (moet "OK" geven). Stel daarbij ook voor om
   dezelfde correcties in de aparte liedjesbestanden in `APARTE LIEDJESTEKSTEN`
-  te maken, zodat het volgende boekje ze vanzelf heeft.
+  te maken, zodat het volgende boekje ze vanzelf heeft: per bestand
+  `python3 scripts/hoofdletter-docx.py in.docx uit.docx` (opmaak blijft), de
+  oude hernoemen met `_oud`, de nieuwe onder de gewone naam in de map zetten, en
+  de payload opnieuw uit de bestanden opbouwen.
 - Zegt ze nee: genereer met de tekst zoals hij is.
 
 ### Stap 5 — Genereren
+
+**Gebruik `scripts/genereer-en-pdf.sh payload.json uit.docx`** (docx + PDF in één
+keer). Het controleert met `pdffonts` dat Anton in de PDF zit en genereert anders
+opnieuw: bij sommige (willekeurige) font-sleutels laat LibreOffice het ingesloten
+Anton weg (gezien op 04/12/2026).
 
 Voer uit (Bash-tool, working directory = deze skill-map):
 
