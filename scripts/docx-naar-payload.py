@@ -25,6 +25,11 @@ def conv(path):
     lines = []
     for p in re.findall(r'<w:p[ >].*?</w:p>|<w:p/>', body, re.S):
         segs = [[]]
+        # Witruimte boven de alinea (bv. Google Docs-export) = nieuwe strofe:
+        # zet er een lege regel voor (Geertrui, 04/12/2026).
+        sp = re.search(r'<w:spacing[^>]*w:before="([0-9.]+)"', p)
+        if sp and float(sp.group(1)) >= 200 and lines and lines[-1].strip():
+            lines.append('')
         for r in re.findall(r'<w:r[ >].*?</w:r>', p, re.S):
             m = re.search(r'<w:rPr>.*?</w:rPr>', r, re.S)
             b = (isbold(m.group(0) if m else ''), isflag(m.group(0) if m else '', 'i'))  # (vet, cursief)

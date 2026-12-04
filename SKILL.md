@@ -358,6 +358,15 @@ De zangeres typt nieuwe liedteksten liever in één document (Geertrui,
 ## Kwaliteitscontrole
 
 - De cover toont de volledige liedjeslijst.
+- **Liggende pagina** (Geertrui, 04/12/2026): zet `"liggend": true` bij een liedje in
+  de payload als het aparte liedjesbestand liggend (landscape) is, bv. Help! met een
+  brede tweede kolom. Het liedje krijgt dan een eigen liggende A4-pagina (ook in de
+  PDF), loopt zo nodig over 2 liggende pagina's, en het volgende liedje gaat weer
+  staand verder. Controleer de oriëntatie van de bronbestanden (`w:orient` in
+  `w:pgSz`) vóór het genereren.
+- `docx-naar-payload.py` zet een lege regel vóór een alinea met witruimte erboven
+  (≥ 200 twips): Google Docs-exports markeren strofen zo in plaats van met lege
+  alinea's.
 - **Titelblok cover (en "Wie zijn we?")**: de bovenkant van "ZIE ZE ZINGEN!" staat
   gelijk met de bovenkant van de QR-code zelf (niet met het label "INSTAGRAM QR").
   `generate.js` zet het QR-blok daarvoor op `offset: 863424` (EMU vanaf de

@@ -13,7 +13,7 @@ const { normalizeRefrein, stripLeadingTitleLine, getLineStyle, lyricsToLines } =
 const {
   Document, Packer, Paragraph, TextRun, UnderlineType, Tab, TabStopType,
   ImageRun, Table, TableRow, TableCell, WidthType, BorderStyle, AlignmentType, Footer, PageNumber,
-  CharacterSet, TextWrappingType, TextWrappingSide, SectionType,
+  CharacterSet, PageOrientation, TextWrappingType, TextWrappingSide, SectionType,
   HorizontalPositionRelativeFrom, HorizontalPositionAlign, VerticalPositionRelativeFrom,
 } = require('docx');
 
@@ -53,6 +53,7 @@ function boldItalic(text, brk) { return new TextRun({ text, font: 'Calibri', siz
 // een regel (bij kleinere letters evenredig meer). Kies de grootste grootte
 // (14 → 9 pt) waarbij alles past.
 const HOOGTE_PT = 660, TEKENS_14PT = 68, KOP_PT = 14 * 1.22 + 6;
+const HOOGTE_PT_STAAND = HOOGTE_PT, TEKENS_STAAND = TEKENS_14PT;
 function passendeGrootte(naam, lines) {
   for (const sz of [28, 26, 24, 22, 21, 20, 19, 18]) {
     const pt = sz / 2, regelhoogte = pt * 1.22, breedte = TEKENS_14PT * 28 / sz;
@@ -68,7 +69,9 @@ function passendeGrootte(naam, lines) {
 // strofen, liefst zo dat pagina 2 begint met REFREIN of een vet refrein; anders bij
 // de laatste strofe die nog op pagina 1 past. Geeft de index van de eerste regel
 // van pagina 2 terug, of -1 als alles op één pagina past.
-function automatischPaginaEinde(naam, lines) {
+function automatischPaginaEinde(naam, lines, liggend = false) {
+  // liggende A4: ~250 pt minder hoogte, ~55% meer tekens per regel
+  const HOOGTE_PT = liggend ? 440 : HOOGTE_PT_STAAND, TEKENS_14PT = liggend ? 105 : TEKENS_STAAND;
   const regelhoogte = 14 * 1.22;
   const hoogte = (l) => l.text.split('\v').reduce((m, seg) => m + Math.max(1, Math.ceil(seg.length / TEKENS_14PT)), 0) * regelhoogte;
   let gebruikt = KOP_PT * Math.ceil(naam.length / TEKENS_14PT);
@@ -224,9 +227,10 @@ function logoAndContact(px) {
   return [footerTable([2800, 5430], [[logo], contactParagraphs()])];
 }
 function firstPageFooter() { return new Footer({ children: logoAndContact(165) }); }
-function songFooter() {
+function songFooter(breedte = TEXT_WIDTH) {
+  const midden = breedte - 2111 - 2819;
   return new Footer({
-    children: [footerTable([2111, 4000, 2819], [
+    children: [footerTable([2111, midden, 2819], [
       // Logo links, paginanummer in het midden, QR rechts.
       [logoParagraph(115, AlignmentType.LEFT)],
       [pageNumberParagraph(AlignmentType.CENTER)],
@@ -244,7 +248,9 @@ function songFooter() {
 // breedte, dus het aantal tabs per regel klopt hier niet meer. Daarom wordt elke
 // reeks tabs één tab, en springen alle regels van het liedje naar dezelfde
 // tabstop: net rechts van het langste linkerdeel, zodat de kolom recht staat.
-const TEKSTBREEDTE = 11906 - 1842 - 1134;               // twips tussen de marges
+const TEKSTBREEDTE_STAAND = 11906 - 1842 - 1134;        // twips tussen de marges
+const TEKSTBREEDTE_LIGGEND = 16838 - 1842 - 1134;
+let TEKSTBREEDTE = TEKSTBREEDTE_STAAND;                 // per liedje gezet
 function tekstBreedte(text, sz, isBold) {                // ruwe schatting in twips
   return Math.ceil(text.length * sz * (isBold ? 5.6 : 5.3));
 }
@@ -376,7 +382,7 @@ async function genereerZangboekje({ locatie, datum, songs }) {
   // Bij mash-ups staan de artiesten NIET in het boekje (inhoudstafel en kop): enkel
   // "Mashup: Titel A / Titel B" (Geertrui, 29/10/2026). De Drive-naam blijft volledig.
   const toonNaam = (naam) => /^\s*mash[\s-]*up\b/i.test(naam) ? naam.replace(/\s[-–—]\s.*$/, '').trim() : naam;
-  const songData = songs.map(s => ({ naam: s.naam, titel: toonNaam(s.naam), lines: lyricsToLines(s.lyrics || ''), vast: s.lettergrootte, verkleinen: !!s.verkleinen, breuk: s.nieuwePaginaBij }));
+  const songData = songs.map(s => ({ naam: s.naam, titel: toonNaam(s.naam), lines: lyricsToLines(s.lyrics || ''), vast: s.lettergrootte, verkleinen: !!s.verkleinen, breuk: s.nieuwePaginaBij, liggend: !!s.liggend }));
 
   const children = [];
   const toc = tocOpmaak(songData.length);
@@ -384,7 +390,15 @@ async function genereerZangboekje({ locatie, datum, songs }) {
   for (let k = 0; k < toc.lege; k++) children.push(empty());
   songData.forEach((song, i) => children.push(tocEntry(`${i + 1}. ${song.titel}`, i === 0, toc)));
 
+  // Een liedje met "liggend": true (bv. Help! met een brede tweede kolom) krijgt
+  // een eigen liggende A4-pagina; het liedje erna gaat weer staand verder
+  // (Geertrui, 04/12/2026). Elk stuk wordt een eigen sectie.
+  const secties = [{ liggend: false, children }];
   songData.forEach((song, i) => {
+    const vorige = secties[secties.length - 1];
+    if (song.liggend || vorige.liggend) secties.push({ liggend: song.liggend, children: [] });
+    const doel = secties[secties.length - 1].children;
+    const nieuweSectie = doel.length === 0;
     const lines = song.lines.length ? stripLeadingTitleLine(song.naam, song.lines) : [];
     while (lines.length && !lines[lines.length - 1].text.trim()) lines.pop(); // lege regels op het einde tellen niet
     // Standaard 14 pt. "lettergrootte" in de payload (in pt) zet een andere grootte
@@ -392,11 +406,14 @@ async function genereerZangboekje({ locatie, datum, songs }) {
     const kop = `${i + 1}. ${song.titel}`;
     SZ = song.vast ? Math.round(song.vast * 2) : song.verkleinen ? passendeGrootte(kop, lines) : 28;
     if (SZ !== 28) console.log(`  (${kop}: ${SZ / 2} pt)`);
-    const auto = SZ === 28 && !song.breuk ? automatischPaginaEinde(kop, lines) : -1;
+    const auto = SZ === 28 && !song.breuk ? automatischPaginaEinde(kop, lines, song.liggend) : -1;
     if (auto > 0) console.log(`  (${kop}: over 2 pagina's, pagina 2 begint met "${lines[auto].text.slice(0, 40)}")`);
-    children.push(songHeading(kop, { pageBreakBefore: true }));
-    children.push(...docLinesToParagraphs(lines, { strofenBijeen: SZ === 28 || !!song.vast, nieuwePaginaBij: song.breuk, breukIndex: auto }));
+    if (song.liggend) console.log(`  (${kop}: liggende pagina)`);
+    TEKSTBREEDTE = song.liggend ? TEKSTBREEDTE_LIGGEND : TEKSTBREEDTE_STAAND;
+    doel.push(songHeading(kop, { pageBreakBefore: !nieuweSectie }));
+    doel.push(...docLinesToParagraphs(lines, { strofenBijeen: SZ === 28 || !!song.vast, nieuwePaginaBij: song.breuk, breukIndex: auto }));
     SZ = 28;
+    TEKSTBREEDTE = TEKSTBREEDTE_STAAND;
   });
 
   const wieChildren = wieZijnWe();
@@ -425,6 +442,19 @@ async function genereerZangboekje({ locatie, datum, songs }) {
         footers: { first: firstPageFooter(), default: songFooter() },
         children,
       },
+      ...secties.slice(1).map(sec => ({
+        properties: {
+          type: SectionType.NEXT_PAGE,
+          page: {
+            size: sec.liggend
+              ? { width: 11906, height: 16838, orientation: PageOrientation.LANDSCAPE }
+              : { width: 11906, height: 16838 },
+            margin: { top: 1417, right: 1134, bottom: 1134, left: 1842, footer: 600 },
+          },
+        },
+        footers: { default: songFooter(sec.liggend ? 16838 - 1842 - 1134 : TEXT_WIDTH) },
+        children: sec.children,
+      })),
       {
         properties: wieProps,
         footers: { default: new Footer({ children: [new Paragraph({ children: [] })] }) },
