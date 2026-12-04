@@ -168,6 +168,28 @@ Schrijf (Write-tool) een JSON-bestand, bv. naar
   of "reconstrueer" nooit liedtekst. Laat het liedje weg en meld het expliciet aan het
   eind aan de gebruiker.
 
+### Stap 4b — Hoofdlettercontrole (ALTIJD, vóór het genereren)
+
+Geertrui (04/12/2026): elke regel begint met een hoofdletter, en een losse "i" in
+een Engelse tekst is altijd "I" (ook I'm, I'll, I've, I'd). Controleer dat vóór
+elk boekje:
+
+```bash
+python3 scripts/hoofdletter-check.py payload.json
+```
+
+Het script controleert ook het deel na een tab (2e kolom) en slaat de i-controle
+over bij Nederlandstalige teksten. Het toont per liedje enkel aantallen en
+regelnummers met de eerste twee woorden, geen volledige liedtekst.
+
+- Zijn er afwijkingen: meld ze kort aan Geertrui (per liedje het aantal en wat
+  er mis is) en **stel voor ze aan te passen. Pas niets aan zonder haar "ja".**
+- Zegt ze ja: `python3 scripts/hoofdletter-check.py payload.json --fix`, en
+  draai daarna de controle opnieuw (moet "OK" geven). Stel daarbij ook voor om
+  dezelfde correcties in de aparte liedjesbestanden in `APARTE LIEDJESTEKSTEN`
+  te maken, zodat het volgende boekje ze vanzelf heeft.
+- Zegt ze nee: genereer met de tekst zoals hij is.
+
 ### Stap 5 — Genereren
 
 Voer uit (Bash-tool, working directory = deze skill-map):
