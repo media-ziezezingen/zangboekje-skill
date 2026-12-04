@@ -7,6 +7,9 @@ Controleert in payload.json:
 
 Gebruik:
   python3 scripts/hoofdletter-check.py payload.json            # enkel melden
+  python3 scripts/hoofdletter-check.py payload.json --preview voorbeeld.json
+        # kopie van de payload waarin elke afwijking ⟦fluo⟧ gemarkeerd is: maak
+        # daarmee een voorbeeld-PDF (generate.js) en toon die aan Geertrui
   python3 scripts/hoofdletter-check.py payload.json --fix      # aanpassen (pas na "ja" van Geertrui)
 
 Het script toont per liedje enkel aantallen en regelnummers met de eerste twee
@@ -23,27 +26,36 @@ def eerste_letter(deel):
     k = m.end()
     return k if k < len(deel) else None
 
-def check_regel(regel, engels):
-    fouten, nieuw = [], regel
-    delen = re.split(r'(\t+)', nieuw)
+def check_regel(regel, engels, fluo=False):
+    """Geeft (fouten, verbeterde regel). Met fluo=True: de regel met elke
+    afwijking tussen ⟦ ⟧ (ongewijzigd), voor het voorbeeld."""
+    fouten = []
+    delen = re.split(r'(\t+)', regel)
     for j in range(0, len(delen), 2):
         d = delen[j]
         k = eerste_letter(d)
         if k is not None and d[k].isalpha() and d[k].islower():
             fouten.append('kleine letter' + (' (2e kolom)' if j else ''))
-            delen[j] = d[:k] + d[k].upper() + d[k + 1:]
+            m = re.match(r'\w+', d[k:])
+            if fluo:
+                # markeer het hele eerste woord; een losse i wordt hieronder gemarkeerd
+                if not (engels and LOSSE_I.match(d, k)):
+                    delen[j] = d[:k] + '⟦' + m.group(0) + '⟧' + d[k + len(m.group(0)):]
+            else:
+                delen[j] = d[:k] + d[k].upper() + d[k + 1:]
     nieuw = ''.join(delen)
     if engels:
         n = len(LOSSE_I.findall(nieuw))
         if n:
             fouten.append(f'{n}× losse i')
-            nieuw = LOSSE_I.sub('I', nieuw)
+            nieuw = LOSSE_I.sub('⟦i⟧' if fluo else 'I', nieuw)
     return fouten, nieuw
 
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
     pad, fix = sys.argv[1], '--fix' in sys.argv
+    voorbeeld = sys.argv[sys.argv.index('--preview') + 1] if '--preview' in sys.argv else None
     data = json.load(open(pad, encoding='utf-8'))
     totaal = 0
     for s in data['songs']:
@@ -52,6 +64,8 @@ def main():
         meld, uit = [], []
         for nr, r in enumerate(regels, 1):
             f, n = check_regel(r, engels)
+            if voorbeeld:
+                n = check_regel(r, engels, fluo=True)[1]
             if f:
                 woorden = ' '.join(re.sub(r'[*_]', '', r).split()[:2])
                 meld.append(f'    regel {nr} ("{woorden} …"): {", ".join(f)}')
@@ -60,9 +74,12 @@ def main():
             totaal += len(meld)
             print(f'{s["naam"]}: {len(meld)} regel(s)' + ('' if engels else ' [geen Engelse tekst: i niet gecontroleerd]'))
             print('\n'.join(meld[:8]) + (f'\n    … en nog {len(meld) - 8}' if len(meld) > 8 else ''))
-        if fix:
+        if fix or voorbeeld:
             s['lyrics'] = '\n'.join(uit)
-    if fix:
+    if voorbeeld:
+        json.dump(data, open(voorbeeld, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        print(f'VOORBEELD: {totaal} regel(s) fluo gemarkeerd in {voorbeeld}')
+    elif fix:
         json.dump(data, open(pad, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         print(f'AANGEPAST: {totaal} regel(s) in {pad}')
     else:

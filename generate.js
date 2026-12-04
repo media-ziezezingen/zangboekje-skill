@@ -283,12 +283,22 @@ function regelRuns(l, lineBold, lineItalic) {
     st.text.split('\v').forEach((seg, si) => {
       const delen = seg.replace(/\t+/g, '\t').split('\t');
       delen.forEach((deel, di) => {
-        const children = [];
-        if (di > 0) children.push(new Tab());
-        if (deel) children.push(deel);
-        if (!children.length && !(si > 0)) return;
-        out.push(new TextRun({ children, font: 'Calibri', size: SZ, bold: !!st.bold, italics: !!st.italic,
-          ...(si > 0 && di === 0 ? { break: 1 } : {}) }));
+        // ⟦…⟧ = fluo-markering (voorbeeld van de hoofdlettercontrole, zie SKILL.md)
+        const brokken = deel.split(/(⟦[^⟧]*⟧)/).filter(Boolean);
+        if (!brokken.length) brokken.push('');
+        brokken.forEach((brok, bi) => {
+          const fluo = brok.startsWith('⟦');
+          const tekst = fluo ? brok.slice(1, -1) : brok;
+          const children = [];
+          // tab niet mee markeren: aparte run vóór een fluo-stuk
+          if (di > 0 && bi === 0 && fluo) out.push(new TextRun({ children: [new Tab()], font: 'Calibri', size: SZ }));
+          else if (di > 0 && bi === 0) children.push(new Tab());
+          if (tekst) children.push(tekst);
+          if (!children.length && !(si > 0)) return;
+          out.push(new TextRun({ children, font: 'Calibri', size: SZ, bold: !!st.bold, italics: !!st.italic,
+            ...(fluo ? { highlight: 'yellow' } : {}),
+            ...(si > 0 && di === 0 && bi === 0 ? { break: 1 } : {}) }));
+        });
       });
     });
   });
@@ -333,7 +343,7 @@ function docLinesToParagraphs(lines, { strofenBijeen = false, nieuwePaginaBij = 
     } else {
       const lines_ = lines[k];
       const gemengd = lines_.runs && new Set(lines_.runs.map(r => `${r.bold}${r.italic}`)).size > 1;
-      if (gemengd || text.includes('\t')) {
+      if (gemengd || text.includes('\t') || text.includes('⟦')) {
         paragraphs.push(line(regelRuns(lines_, isBold, isItalic), keep, br, text.includes('\t') ? tabStop : null));
       } else {
         const styleFn = isBold && isItalic ? boldItalic : isBold ? bold : isItalic ? italic : t;

@@ -182,8 +182,17 @@ Het script controleert ook het deel na een tab (2e kolom) en slaat de i-controle
 over bij Nederlandstalige teksten. Het toont per liedje enkel aantallen en
 regelnummers met de eerste twee woorden, geen volledige liedtekst.
 
-- Zijn er afwijkingen: meld ze kort aan Geertrui (per liedje het aantal en wat
-  er mis is) en **stel voor ze aan te passen. Pas niets aan zonder haar "ja".**
+- Zijn er afwijkingen: **toon Geertrui ELKE keer eerst een voorbeeld met de
+  afwijkingen fluo (geel) gemarkeerd**, vóór je iets aanpast (Geertrui, 04/12/2026):
+  ```bash
+  python3 scripts/hoofdletter-check.py payload.json --preview tmp/voorbeeld.json
+  node generate.js tmp/voorbeeld.json tmp/voorbeeld.docx   # dan soffice → PDF
+  ```
+  Stuur de voorbeeld-PDF (`VOORBEELD hoofdletters - Locatie.pdf`) plus een
+  afbeelding van enkel de pagina's met fluo, meld kort per liedje het aantal en
+  wat er mis is, en **stel voor ze aan te passen. Pas niets aan zonder haar "ja".**
+  (`generate.js` toont tekst tussen ⟦ ⟧ fluo; in een echt boekje staat die nooit.)
+  Het voorbeeld gaat niet naar Drive.
 - Zegt ze ja: `python3 scripts/hoofdletter-check.py payload.json --fix`, en
   draai daarna de controle opnieuw (moet "OK" geven). Stel daarbij ook voor om
   dezelfde correcties in de aparte liedjesbestanden in `APARTE LIEDJESTEKSTEN`
