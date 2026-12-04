@@ -129,7 +129,7 @@ function titleBlock(subtitle, { pageBreakBefore = false } = {}) {
           transformation: { width: 150, height: 190 },
           floating: {
             horizontalPosition: { relative: HorizontalPositionRelativeFrom.MARGIN, align: HorizontalPositionAlign.RIGHT },
-            verticalPosition: { relative: VerticalPositionRelativeFrom.PAGE, offset: 747600 },
+            verticalPosition: { relative: VerticalPositionRelativeFrom.PAGE, offset: 863424 },
             wrap: { type: TextWrappingType.SQUARE, side: TextWrappingSide.BOTH_SIDES },
             allowOverlap: true,
             lockAnchor: true,

@@ -358,6 +358,11 @@ De zangeres typt nieuwe liedteksten liever in één document (Geertrui,
 ## Kwaliteitscontrole
 
 - De cover toont de volledige liedjeslijst.
+- **Titelblok cover (en "Wie zijn we?")**: de bovenkant van "ZIE ZE ZINGEN!" staat
+  gelijk met de bovenkant van de QR-code zelf (niet met het label "INSTAGRAM QR").
+  `generate.js` zet het QR-blok daarvoor op `offset: 863424` (EMU vanaf de
+  paginabovenkant). Controleer in de PDF (300 dpi) dat de bovenste inktrij van de
+  titel en van de QR-code gelijk liggen (Geertrui, 04/12/2026).
 - Geen liedje heeft een dubbele titelregel (eenmaal als kop, eenmaal als eerste
   tekstregel) — als dat toch gebeurt, wijkt de eerste regel van de brontekst te
   veel af van de opgegeven `naam`; pas dan zo nodig de `naam` aan zodat hij dichter
