@@ -173,9 +173,36 @@ def zonder_labels(pars):
             out.extend(b)
     return out, stats
 
+JUNK_START = re.compile(r'^\s*You might also like\s*$', re.I)
+JUNK_LINE = re.compile(r'^\s*(\d+\s+Contributors?.*|.*\bLyrics$|\d*\s*Embed|See .* Live|Get tickets as low as.*)\s*$', re.I)
+
+def strip_junk(pars):
+    """Haalt websiterommel weg die mee geplakt wordt (Genius e.d., Geertrui 08/12/2026):
+    het blok "You might also like" met de aanbevolen liedjes/artiesten erna (tot de
+    volgende [label] of lege regel), en losse regels als "12 Contributors", "Embed".
+    Staat "You might also like" achteraan een tekstregel geplakt, dan wordt enkel
+    dat stuk weggeknipt."""
+    out, skip, n = [], False, 0
+    for p in pars:
+        t = ptext(p).strip()
+        if skip:
+            if not t or label_kind(p):
+                skip = False
+            else:
+                n += 1; continue
+        if JUNK_START.match(t):
+            skip = True; n += 1; continue
+        if t and JUNK_LINE.match(t) and not label_kind(p):
+            n += 1; continue
+        if t.endswith('You might also like') and t != 'You might also like':
+            p = re.sub(r'\s*You might also like(</w:t>)', r'\1', p); skip = True; n += 1
+        out.append(p)
+    return out, n
+
 def process_song(pars):
     """pars: lijst paragraaf-XML (zonder titel). Geeft (nieuwe lijst, stats)."""
     pars = [clean_breaks(p) for p in pars]
+    pars, _rommel = strip_junk(pars)
     if not any(label_kind(p) for p in pars):
         al_opgemaakt = any(ptext(p).strip() == 'REFREIN' for p in pars) or any(
             ptext(p).strip() and all(on((re.search(r'<w:rPr>.*?</w:rPr>', r, re.S) or re.match('', '')).group(0), 'b')

@@ -363,7 +363,11 @@ De zangeres typt nieuwe liedteksten liever in één document (Geertrui,
 3. **Teksten komen van Geertrui of de zangeres, niet van Claude**: zij plakken ze
    rechtstreeks in het verzameldocument onder de titelregel. Claude schrijft geen
    songteksten uit, ook niet als ze in de chat geplakt worden; vraag dan om ze in
-   het document zelf te plakken. Labels zoals `[Chorus]`, `[Verse 1]` mogen
+   het document zelf te plakken. Zet zo nodig zelf al de titelregel
+   `Titel - ARTIEST` + een plaatshouder achteraan het document (Docs
+   `insertPageBreak` + `insertText` op `endOfSegmentLocation`); is die titel
+   niet vet + onderlijnd, maak hem dan vet + onderlijnd in de gedownloade .docx
+   vóór het splitsen. Labels zoals `[Chorus]`, `[Verse 1]` mogen
    blijven staan; het script ruimt ze op.
 4. **Splitsen**: haal het document op als .docx met Drive
    `download_file_content` (`exportMimeType` =
@@ -384,12 +388,23 @@ De zangeres typt nieuwe liedteksten liever in één document (Geertrui,
    een later identiek refrein in tot **REFREIN**. Liedjes zonder tekst worden
    overgeslagen; een bestaand bestand ook, tenzij `--vervang` (oude wordt
    `_oud`). Het drukt alleen tellingen af.
+   Websiterommel die mee geplakt wordt (Genius: "You might also like" met de
+   aanbevolen liedjes en artiesten erna, "12 Contributors", "Embed") haalt het
+   script zelf weg (Geertrui, 08/12/2026).
+   **Strofen nooit afkappen** (Geertrui, 08/12/2026): enkel een refrein dat
+   letterlijk hetzelfde terugkomt wordt **REFREIN**; een langer of anders
+   eindrefrein en alle andere strofen blijven volledig uitgeschreven.
    Geplakte tekst met zachte regeleinden wordt in losse regels gesplitst. Zonder
    labels zoekt het script de strofe die letterlijk terugkomt als refrein; staat
    er "GEEN refrein gevonden" (vaak: geen lege regels tussen de strofen), vraag
    dan om lege regels of `[Chorus]`-labels in het document en splits dat liedje
    pas daarna.
-5. **Nakijken en afronden**: meld per liedje de tellingen, controleer dat de
+5. **Hoofdletters (ALTIJD, automatisch na het splitsen)**: elke regel begint
+   met een hoofdletter en een losse "i" in Engelse tekst is "I" (zie Stap 4b).
+   Bouw voor de nieuwe bestanden een payload (`docx-naar-payload.py`), draai
+   `hoofdletter-check.py` en toon Geertrui de fluo-voorbeeld-PDF. Na haar "ja"
+   (of als ze het al vroeg): `hoofdletter-docx.py` per bestand, oude met `_oud`.
+6. **Nakijken en afronden**: meld per liedje de tellingen, controleer dat de
    bestanden in Drive verschijnen, en doe dan Stap 7 (Excel "Alle liedjes van
    ZZZ.xlsx") voor de nieuwe liedjes. Het verzameldocument zelf blijft staan
    zolang de zangeres er nog in werkt; daarna gaat het naar `_oud` (niet weggooien).
