@@ -369,7 +369,16 @@ De zangeres typt nieuwe liedteksten liever in één document (Geertrui,
    niet vet + onderlijnd, maak hem dan vet + onderlijnd in de gedownloade .docx
    vóór het splitsen. Labels zoals `[Chorus]`, `[Verse 1]` mogen
    blijven staan; het script ruimt ze op.
-4. **Splitsen**: haal het document op als .docx met Drive
+4. **Eerst het verzameldocument opmaken, dan pas splitsen** (Geertrui,
+   08/12/2026): zet elk nieuw geplakt liedje in het Google Doc zelf in de
+   huisstijl vóór het splitsen: zachte regeleinden worden echte regels
+   (`replaceAllText` "\u000b" → "\n" als alleen dat liedje ze heeft), labels,
+   websiterommel en Geertruis eigen instructieregels weg, één lege regel tussen
+   strofen, eerste refrein vet, letterlijk herhaald refrein → **REFREIN**,
+   Calibri 14 / 100 % / 0 pt, titel vet + onderlijnd met 6 pt erna en
+   pageBreakBefore. Werk met indexen uit `read_doc` (als bestand bewaard,
+   bereiken met een script berekenen), achteraan beginnend.
+5. **Splitsen**: haal het document op als .docx met Drive
    `download_file_content` (`exportMimeType` =
    `application/vnd.openxmlformats-officedocument.wordprocessingml.document`; de
    app bewaart het als bestand, de tekst komt niet in de chat). Zet dat bestand op
@@ -399,12 +408,12 @@ De zangeres typt nieuwe liedteksten liever in één document (Geertrui,
    er "GEEN refrein gevonden" (vaak: geen lege regels tussen de strofen), vraag
    dan om lege regels of `[Chorus]`-labels in het document en splits dat liedje
    pas daarna.
-5. **Hoofdletters (ALTIJD, automatisch na het splitsen)**: elke regel begint
+6. **Hoofdletters (ALTIJD, automatisch na het splitsen)**: elke regel begint
    met een hoofdletter en een losse "i" in Engelse tekst is "I" (zie Stap 4b).
    Bouw voor de nieuwe bestanden een payload (`docx-naar-payload.py`), draai
    `hoofdletter-check.py` en toon Geertrui de fluo-voorbeeld-PDF. Na haar "ja"
    (of als ze het al vroeg): `hoofdletter-docx.py` per bestand, oude met `_oud`.
-6. **Nakijken en afronden**: meld per liedje de tellingen, controleer dat de
+7. **Nakijken en afronden**: meld per liedje de tellingen, controleer dat de
    bestanden in Drive verschijnen, en doe dan Stap 7 (Excel "Alle liedjes van
    ZZZ.xlsx") voor de nieuwe liedjes. Het verzameldocument zelf blijft staan
    zolang de zangeres er nog in werkt; daarna gaat het naar `_oud` (niet weggooien).
